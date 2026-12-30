@@ -240,6 +240,25 @@ struct DiskTrackerCoreTests {
         #expect(report.contains("SN1****678"))
     }
 
+    @Test("SemVer comparison & SHA-256 checksum helper")
+    func semVerAndSha256() throws {
+        let v100 = try #require(SemVer(parsing: "v1.0.0"))
+        let v101 = try #require(SemVer(parsing: "1.0.1"))
+        let v110 = try #require(SemVer(parsing: "v1.1.0-beta.1"))
+        let v200 = try #require(SemVer(parsing: "2.0"))
+
+        #expect(v100 < v101)
+        #expect(v101 < v110)
+        #expect(v110 < v200)
+        #expect(!(v100 < v100))
+
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("dt_sha_\(UUID().uuidString).txt")
+        defer { try? FileManager.default.removeItem(at: tmp) }
+        try Data("disktracker".utf8).write(to: tmp)
+        let hash = try UpdateChecker.sha256Hex(of: tmp)
+        #expect(hash.count == 64)
+    }
+
     @Test("Real macOS hardware discovery and native NVMe SMART read")
     func realHardwareDiskDiscoveryAndSmartRead() {
         let topology = DiskTopologyCollector()

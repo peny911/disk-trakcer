@@ -10,7 +10,7 @@ public final class StatusBarController: NSObject, NSPopoverDelegate {
 
     private let engine: DiskMonitorEngine
     private let renderer = TrayRenderer()
-    private let onOpenSettings: () -> Void
+    private let onOpenSettings: (SettingsTab) -> Void
     private let onQuit: () -> Void
 
     private var statusItems: [NSStatusItem] = []
@@ -27,7 +27,7 @@ public final class StatusBarController: NSObject, NSPopoverDelegate {
 
     public init(
         engine: DiskMonitorEngine,
-        onOpenSettings: @escaping () -> Void,
+        onOpenSettings: @escaping (SettingsTab) -> Void,
         onQuit: @escaping () -> Void
     ) {
         self.engine = engine
@@ -179,7 +179,7 @@ public final class StatusBarController: NSObject, NSPopoverDelegate {
                 engine: engine,
                 onOpenSettings: { [weak self] in
                     self?.closePopover()
-                    self?.onOpenSettings()
+                    self?.onOpenSettings(.menuBar)
                 },
                 onQuit: { [weak self] in
                     self?.closePopover()
@@ -209,6 +209,12 @@ public final class StatusBarController: NSObject, NSPopoverDelegate {
         menu.addItem(withTitle: "立即刷新", action: #selector(handleRefresh), keyEquivalent: "r").target = self
         menu.addItem(withTitle: "复制全部 SMART 报告", action: #selector(handleCopyReport), keyEquivalent: "").target = self
         menu.addItem(.separator())
+
+        let launchItem = menu.addItem(withTitle: "登录 macOS 时自动启动", action: #selector(handleToggleLaunchAtLogin), keyEquivalent: "")
+        launchItem.target = self
+        launchItem.state = engine.settings.launchAtLogin ? .on : .off
+
+        menu.addItem(withTitle: "检查更新...", action: #selector(handleCheckUpdates), keyEquivalent: "").target = self
         menu.addItem(withTitle: "偏好设置...", action: #selector(handleOpenSettings), keyEquivalent: ",").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "退出 DiskTracker", action: #selector(handleQuit), keyEquivalent: "q").target = self
@@ -217,7 +223,12 @@ public final class StatusBarController: NSObject, NSPopoverDelegate {
 
     @objc private func handleRefresh() { engine.refreshAllNow(forceSmart: true) }
     @objc private func handleCopyReport() { engine.copySmartReport() }
-    @objc private func handleOpenSettings() { onOpenSettings() }
+    @objc private func handleToggleLaunchAtLogin() { engine.settings.launchAtLogin.toggle() }
+    @objc private func handleCheckUpdates() {
+        engine.checkForUpdatesNow()
+        onOpenSettings(.general)
+    }
+    @objc private func handleOpenSettings() { onOpenSettings(.menuBar) }
     @objc private func handleQuit() { onQuit() }
 
     private func installOutsideClickMonitor() {

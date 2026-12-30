@@ -21,10 +21,11 @@ public enum SettingsTab: String, CaseIterable, Identifiable {
 
 public struct SettingsWindowView: View {
     @Bindable public var engine: DiskMonitorEngine
-    @ViewState private var selectedTab: SettingsTab = .menuBar
+    @ViewState private var selectedTab: SettingsTab
 
-    public init(engine: DiskMonitorEngine) {
+    public init(engine: DiskMonitorEngine, initialTab: SettingsTab = .menuBar) {
         self.engine = engine
+        self._selectedTab = ViewState(initialValue: initialTab)
     }
 
     public var body: some View {

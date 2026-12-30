@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tabular { font-variant-numeric: tabular-nums; }
+    .macos-bar-dark {
+      background: linear-gradient(180deg, rgba(32, 35, 44, 0.94), rgba(22, 25, 32, 0.94));
+      color: #f5f5f7;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    .macos-bar-light {
+      background: linear-gradient(180deg, rgba(246, 247, 251, 0.96), rgba(235, 238, 246, 0.96));
+      color: #1d1d1f;
+      border-color: rgba(0, 0, 0, 0.10);
+    }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-3 min-w-0">
+    <!-- Single Compact Control Row: 4 Presets + Theme/Alert toggles -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[var(--muted-foreground)] mr-0.5">预设:</span>
+        <button data-preset="minimal" class="preset-btn px-2 py-1 rounded-md border font-medium transition">极简 ~24pt</button>
+        <button data-preset="balanced" class="preset-btn px-2 py-1 rounded-md border font-medium transition">轻盈默认 ~58pt</button>
+        <button data-preset="power" class="preset-btn px-2 py-1 rounded-md border font-medium transition">效能 ~108pt</button>
+        <button data-preset="dual" class="preset-btn px-2 py-1 rounded-md border font-medium transition">双盘堆叠 ~122pt</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="alertBtn" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90 transition">模拟告警</button>
+        <button id="barThemeBtn" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90 transition">暗色栏</button>
+      </div>
+    </div>
+
+    <!-- True Borderless macOS Menu Bar Simulation -->
+    <div class="space-y-1.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="text-[var(--muted-foreground)]">真实 macOS 无底框常态（去竖线 · 光学留白 8pt · R/W 静默降噪）</span>
+        <span id="rulerBadge" class="font-mono tabular font-medium"></span>
+      </div>
+      <div id="menuBar" class="macos-bar-dark h-8 rounded-lg border px-3 flex items-center justify-between select-none overflow-x-auto relative">
+        <div class="flex items-center gap-3 text-xs opacity-75 shrink-0">
+          <span class="font-semibold"></span>
+          <span>Finder</span>
+          <span class="hidden sm:inline">文件</span>
+        </div>
+        <!-- Subtle MacBook Notch silhouette center indicator -->
+        <div class="hidden md:flex items-center justify-center px-4 h-4 bg-black/80 rounded-b-md text-[10px] text-white/40 absolute left-1/2 -translate-x-1/2 top-0">
+          Notch
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <!-- True Borderless NSStatusItem (no permanent pill border!) -->
+          <div id="trayComposite" class="h-[22px] px-1 rounded flex items-center gap-2 cursor-default transition-all hover:bg-white/10" title="Macintosh HD · 可用 388GB (61%) · 39°C&#10;Samsung 990 PRO · 可用 820GB (59%) · 47°C">
+          </div>
+          <!-- System icons reference -->
+          <div class="flex items-center gap-2 opacity-80 text-xs tabular">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+              <path d="M2.5 6.2a8.2 8.2 0 0 1 11 0M4.8 8.8a5 5 0 0 1 6.4 0M7.2 11.4a1.5 1.5 0 0 1 1.6 0"/>
+            </svg>
+            <span class="font-medium">15:38</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2x Pixel-Spec Anatomy Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-0.5">
+      <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 flex items-center gap-2.5">
+        <div id="zoomPie" class="w-11 h-11 rounded-md border border-[var(--border)] flex items-center justify-center shrink-0 bg-[var(--background)]"></div>
+        <div class="min-w-0 text-xs">
+          <div class="font-medium">16pt 饼图 / 双盘条</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">1pt 精细内边距 · 对齐 Finder 口径 · 96%+ 限角防假满</div>
+        </div>
+      </div>
+      <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 flex items-center gap-2.5">
+        <div id="zoomTemp" class="w-11 h-11 rounded-md border border-[var(--border)] flex flex-col items-center justify-center shrink-0 bg-[var(--background)] tabular"></div>
+        <div class="min-w-0 text-xs">
+          <div class="font-medium">纯数字 / 双盘温度</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">去模糊温度计 · 异源自动显短标 · 双盘纵深仅 46pt</div>
+        </div>
+      </div>
+      <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 flex items-center gap-2.5">
+        <div id="zoomIO" class="w-11 h-11 rounded-md border border-[var(--border)] flex flex-col items-center justify-center shrink-0 bg-[var(--background)] tabular px-1"></div>
+        <div class="min-w-0 text-xs">
+          <div class="font-medium">R / W 静默死区</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">零歧义标识 · 4 字符防抖 · &lt;100KB/s 降暗至 38%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      preset: 'balanced',
+      barDark: true,
+      alertMode: false,
+      usageInt: 0.61,
+      usageExt: 0.59,
+      tempInt: 39,
+      tempExt: 47,
+      readMB: 418,
+      writeMB: 0.04 // demonstrate deadzone dimming on write when idle!
+    };
+
+    function makePie16(size, usage, color) {
+      const r = size / 2;
+      const strokeR = r - 1.25;
+      const innerR = strokeR - 1.75; // crisp 1pt gap
+      const clamped = usage >= 0.96 && usage < 1 ? 0.966 : usage; // 348 deg cap
+      const angle = clamped * 2 * Math.PI - Math.PI / 2;
+      const x = r + innerR * Math.cos(angle);
+      const y = r + innerR * Math.sin(angle);
+      const largeArc = clamped > 0.5 ? 1 : 0;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+        <circle cx="${r}" cy="${r}" r="${strokeR}" fill="none" stroke="${color}" stroke-width="1.25" opacity="0.85"/>
+        <path d="M ${r} ${r} L ${r} ${(r - innerR).toFixed(2)} A ${innerR.toFixed(2)} ${innerR.toFixed(2)} 0 ${largeArc} 1 ${x.toFixed(2)} ${y.toFixed(2)} Z" fill="${color}"/>
+      </svg>`;
+    }
+
+    function makeDualBars(w, h, u1, u2, color) {
+      const barH = 4.5, gap = 2.5, y1 = (h - barH * 2 - gap) / 2, y2 = y1 + barH + gap;
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+        <rect x="0.5" y="${y1}" width="${w - 1}" height="${barH}" rx="2.2" fill="${color}" opacity="0.22"/>
+        <rect x="0.5" y="${y1}" width="${((w - 1) * u1).toFixed(1)}" height="${barH}" rx="2.2" fill="${color}"/>
+        <rect x="0.5" y="${y2}" width="${w - 1}" height="${barH}" rx="2.2" fill="${color}" opacity="0.22"/>
+        <rect x="0.5" y="${y2}" width="${((w - 1) * u2).toFixed(1)}" height="${barH}" rx="2.2" fill="${color}" opacity="0.82"/>
+      </svg>`;
+    }
+
+    function fmtRW(mb) {
+      if (mb < 0.1) return { txt: '0K', idle: true };
+      if (mb >= 1000) return { txt: (mb / 1024).toFixed(1) + 'G', idle: false };
+      if (mb >= 100) return { txt: Math.round(mb) + 'M', idle: false };
+      return { txt: Math.round(mb) + 'M', idle: false };
+    }
+
+    function render() {
+      const bar = document.getElementById('menuBar');
+      const comp = document.getElementById('trayComposite');
+      bar.className = `${state.barDark ? 'macos-bar-dark' : 'macos-bar-light'} h-8 rounded-lg border px-3 flex items-center justify-between select-none overflow-x-auto relative`;
+
+      const fg = state.barDark ? '#f5f5f7' : '#1d1d1f';
+      const warnCol = state.barDark ? '#FFB340' : '#C26D00';
+      const errCol = state.barDark ? '#FF453A' : '#D70015';
+
+      const tInt = state.tempInt;
+      const tExt = state.alertMode ? 68 : state.tempExt;
+      const rFmt = fmtRW(state.readMB);
+      const wFmt = fmtRW(state.writeMB);
+
+      const parts = [];
+      let width = 8;
+
+      if (state.preset === 'minimal') {
+        parts.push(makePie16(16, state.usageInt, fg));
+        width += 16;
+      } else if (state.preset === 'balanced') {
+        parts.push(makePie16(16, state.usageInt, fg));
+        if (state.alertMode) {
+          parts.push(`<div class="flex flex-col items-center leading-none tabular" style="color:${errCol};width:26px">
+            <span class="text-[7.5px] font-medium tracking-[0.3px] opacity-75">990</span>
+            <span class="text-[10.5px] font-semibold">${tExt}°</span>
+          </div>`);
+        } else {
+          parts.push(`<span class="text-[12px] font-medium tabular leading-none" style="width:26px;text-align:right">${tInt}°</span>`);
+        }
+        width += 16 + 8 + 26;
+      } else if (state.preset === 'power') {
+        parts.push(makePie16(16, state.usageInt, fg));
+        const tc = state.alertMode ? errCol : fg;
+        parts.push(`<span class="text-[12px] font-medium tabular leading-none" style="color:${tc};width:26px;text-align:right">${state.alertMode ? tExt : tInt}°</span>`);
+        parts.push(`<div class="flex flex-col justify-center tabular leading-[10px]" style="width:44px">
+          <div class="flex justify-between items-baseline" style="opacity:${rFmt.idle ? 0.38 : 1}">
+            <span class="text-[7.5px] font-bold opacity-60">R</span>
+            <span class="text-[9px] font-semibold">${rFmt.txt}</span>
+          </div>
+          <div class="flex justify-between items-baseline" style="opacity:${wFmt.idle ? 0.38 : 1}">
+            <span class="text-[7.5px] font-bold opacity-60">W</span>
+            <span class="text-[9px] font-semibold">${wFmt.txt}</span>
+          </div>
+        </div>`);
+        width += 16 + 8 + 26 + 8 + 44;
+      } else if (state.preset === 'dual') {
+        parts.push(makeDualBars(20, 16, state.usageInt, state.usageExt, fg));
+        const extCol = tExt >= 65 ? errCol : (tExt >= 55 ? warnCol : fg);
+        parts.push(`<div class="flex flex-col justify-center tabular leading-[10px]" style="width:46px">
+          <div class="flex justify-between items-baseline">
+            <span class="text-[7.5px] font-medium opacity-60 tracking-[0.2px]">INT</span>
+            <span class="text-[9.5px] font-semibold">${tInt}°</span>
+          </div>
+          <div class="flex justify-between items-baseline" style="color:${extCol}">
+            <span class="text-[7.5px] font-medium opacity-75 tracking-[0.2px]">990</span>
+            <span class="text-[9.5px] font-semibold">${tExt}°</span>
+          </div>
+        </div>`);
+        parts.push(`<div class="flex flex-col justify-center tabular leading-[10px]" style="width:44px">
+          <div class="flex justify-between items-baseline" style="opacity:${rFmt.idle ? 0.38 : 1}">
+            <span class="text-[7.5px] font-bold opacity-60">R</span>
+            <span class="text-[9px] font-semibold">${rFmt.txt}</span>
+          </div>
+          <div class="flex justify-between items-baseline" style="opacity:${wFmt.idle ? 0.38 : 1}">
+            <span class="text-[7.5px] font-bold opacity-60">W</span>
+            <span class="text-[9px] font-semibold">${wFmt.txt}</span>
+          </div>
+        </div>`);
+        width += 20 + 8 + 46 + 8 + 44;
+      }
+
+      if (state.alertMode) {
+        parts.push(`<svg width="12" height="12" viewBox="0 0 16 16" fill="${errCol}" aria-label="SMART Alert">
+          <path d="M7.13 2.5a1 1 0 0 1 1.74 0l5.6 9.75A1 1 0 0 1 13.6 13.75H2.4a1 1 0 0 1-.87-1.5l5.6-9.75zM8 6a.75.75 0 0 0-.75.75v2.5a.75.75 0 0 0 1.5 0v-2.5A.75.75 0 0 0 8 6zm0 6a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8z"/>
+        </svg>`);
+        width += 8 + 12;
+      }
+
+      comp.innerHTML = parts.join('');
+
+      // Width safety ruler badge
+      const badge = document.getElementById('rulerBadge');
+      if (width <= 65) {
+        badge.textContent = `宽度 ~${width}pt · 刘海极佳`;
+        badge.style.color = 'var(--success)';
+      } else if (width <= 100) {
+        badge.textContent = `宽度 ~${width}pt · 标准舒适`;
+        badge.style.color = 'var(--primary)';
+      } else if (width <= 140) {
+        badge.textContent = `宽度 ~${width}pt · 14" 刘海偏宽预警`;
+        badge.style.color = 'var(--warning)';
+      } else {
+        badge.textContent = `宽度 ~${width}pt · 极易被刘海折叠`;
+        badge.style.color = 'var(--error)';
+      }
+
+      // Zoom cards
+      document.getElementById('zoomPie').innerHTML = state.preset === 'dual'
+        ? makeDualBars(30, 26, state.usageInt, state.usageExt, 'var(--foreground)')
+        : makePie16(30, state.usageInt, 'var(--foreground)');
+
+      const zt = document.getElementById('zoomTemp');
+      if (state.preset === 'dual') {
+        zt.innerHTML = `<div class="text-[10px] leading-tight font-semibold">INT ${tInt}°</div><div class="text-[10px] leading-tight font-semibold" style="color:${state.alertMode ? 'var(--error)' : 'var(--muted-foreground)'}">990 ${tExt}°</div>`;
+      } else if (state.alertMode) {
+        zt.innerHTML = `<span class="text-[9px] text-[var(--muted-foreground)] font-semibold">990</span><span class="text-sm font-bold text-[var(--error)] leading-none">${tExt}°</span>`;
+      } else {
+        zt.innerHTML = `<span class="text-sm font-bold">${tInt}°</span>`;
+      }
+
+      document.getElementById('zoomIO').innerHTML = `
+        <div class="w-full flex justify-between text-[10px] font-semibold" style="opacity:${rFmt.idle ? 0.4 : 1}"><span class="opacity-60">R</span><span>${rFmt.txt}</span></div>
+        <div class="w-full flex justify-between text-[10px] font-semibold" style="opacity:${wFmt.idle ? 0.4 : 1}"><span class="opacity-60">W</span><span>${wFmt.txt}</span></div>
+      `;
+
+      // Button styles
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        const active = b.dataset.preset === state.preset;
+        b.className = active
+          ? 'preset-btn px-2 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium transition'
+          : 'preset-btn px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-medium transition';
+      });
+      document.getElementById('alertBtn').className = state.alertMode
+        ? 'px-2 py-1 rounded-md border border-[var(--error)] bg-[var(--error)]/15 text-[var(--error)] font-medium transition'
+        : 'px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90 transition';
+      document.getElementById('barThemeBtn').textContent = state.barDark ? '暗色栏' : '亮色栏';
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => { state.preset = b.dataset.preset; render(); }));
+    document.getElementById('alertBtn').addEventListener('click', () => { state.alertMode = !state.alertMode; render(); });
+    document.getElementById('barThemeBtn').addEventListener('click', () => { state.barDark = !state.barDark; render(); });
+
+    setInterval(() => {
+      state.readMB = Math.random() > 0.35 ? Math.max(12, Math.min(1800, Math.round(state.readMB * 0.55 + (Math.random() * 680) * 0.45))) : 0.02;
+      state.writeMB = Math.random() > 0.65 ? Math.round(Math.random() * 240) : 0.03;
+      render();
+    }, 1600);
+
+    render();
+  </script>
+</body>
+</html>

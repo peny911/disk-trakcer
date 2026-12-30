@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiskTracker v1.0 — 最终版 UI 高保真交互原型</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Self-contained macOS Dark & Light appearance scopes for the simulated Desktop + Popover */
+    .sim-theme-dark {
+      --sim-bar-bg: rgba(23, 26, 35, 0.92);
+      --sim-bar-border: rgba(255, 255, 255, 0.10);
+      --sim-bar-fg: #f5f5f7;
+      --sim-pop-bg: rgba(30, 32, 41, 0.90);
+      --sim-pop-border: rgba(255, 255, 255, 0.14);
+      --sim-pop-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.35);
+      --sim-card-bg: rgba(255, 255, 255, 0.06);
+      --sim-card-hover: rgba(255, 255, 255, 0.09);
+      --sim-card-border: rgba(255, 255, 255, 0.09);
+      --sim-sub-bg: rgba(255, 255, 255, 0.055);
+      --sim-sub-border: rgba(255, 255, 255, 0.08);
+      --sim-footer-bg: rgba(20, 22, 29, 0.72);
+      --sim-btn-bg: rgba(255, 255, 255, 0.09);
+      --sim-btn-hover: rgba(255, 255, 255, 0.16);
+      --sim-btn-border: rgba(255, 255, 255, 0.13);
+      --sim-fg: #f5f5f7;
+      --sim-muted: #9ca3af;
+      --sim-track: rgba(255, 255, 255, 0.13);
+      --sim-accent: #0A84FF;
+      --sim-accent-fg: #ffffff;
+      --sim-accent-soft: rgba(10, 132, 255, 0.28);
+      --sim-warn: #FFB340;
+      --sim-warn-bg: rgba(255, 179, 64, 0.16);
+      --sim-warn-border: rgba(255, 179, 64, 0.38);
+      --sim-err: #FF453A;
+      --sim-err-bg: rgba(255, 69, 58, 0.18);
+      --sim-err-border: rgba(255, 69, 58, 0.42);
+      --sim-gap-fill: rgba(255, 255, 255, 0.06);
+      --sim-tooltip-bg: rgba(28, 30, 38, 0.96);
+    }
+
+    .sim-theme-light {
+      --sim-bar-bg: rgba(248, 249, 252, 0.88);
+      --sim-bar-border: rgba(0, 0, 0, 0.08);
+      --sim-bar-fg: #1d1d1f;
+      --sim-pop-bg: rgba(247, 248, 252, 0.90);
+      --sim-pop-border: rgba(0, 0, 0, 0.11);
+      --sim-pop-shadow: 0 20px 44px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.07);
+      --sim-card-bg: rgba(255, 255, 255, 0.86);
+      --sim-card-hover: rgba(255, 255, 255, 0.98);
+      --sim-card-border: rgba(15, 23, 42, 0.08);
+      --sim-sub-bg: rgba(15, 23, 42, 0.038);
+      --sim-sub-border: rgba(15, 23, 42, 0.075);
+      --sim-footer-bg: rgba(238, 241, 247, 0.82);
+      --sim-btn-bg: #ffffff;
+      --sim-btn-hover: rgba(15, 23, 42, 0.06);
+      --sim-btn-border: rgba(15, 23, 42, 0.13);
+      --sim-fg: #1d1d1f;
+      --sim-muted: #636366;
+      --sim-track: rgba(15, 23, 42, 0.10);
+      --sim-accent: #007AFF;
+      --sim-accent-fg: #ffffff;
+      --sim-accent-soft: rgba(0, 122, 255, 0.24);
+      --sim-warn: #C26D00;
+      --sim-warn-bg: rgba(194, 109, 0, 0.10);
+      --sim-warn-border: rgba(194, 109, 0, 0.30);
+      --sim-err: #D70015;
+      --sim-err-bg: rgba(215, 0, 21, 0.09);
+      --sim-err-border: rgba(215, 0, 21, 0.28);
+      --sim-gap-fill: rgba(15, 23, 42, 0.05);
+      --sim-tooltip-bg: rgba(255, 255, 255, 0.97);
+    }
+
+    .macos-desktop-dark {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.24), transparent 44%),
+        radial-gradient(circle at 82% 28%, rgba(129, 140, 248, 0.25), transparent 48%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.14), transparent 50%),
+        linear-gradient(160deg, #0d1321 0%, #111827 55%, #090e1a 100%);
+    }
+    .macos-desktop-light {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.24), transparent 46%),
+        radial-gradient(circle at 82% 26%, rgba(167, 139, 250, 0.22), transparent 48%),
+        radial-gradient(circle at 45% 88%, rgba(96, 165, 250, 0.16), transparent 52%),
+        linear-gradient(160deg, #dbeafe 0%, #eef2ff 52%, #e2e8f0 100%);
+    }
+
+    .sim-popover {
+      background: var(--sim-pop-bg);
+      border: 1px solid var(--sim-pop-border);
+      box-shadow: var(--sim-pop-shadow);
+      color: var(--sim-fg);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+    }
+    .sim-card {
+      background: var(--sim-card-bg);
+      border: 1px solid var(--sim-card-border);
+      color: var(--sim-fg);
+    }
+    .sim-row {
+      background: var(--sim-card-bg);
+      border: 1px solid var(--sim-card-border);
+      color: var(--sim-fg);
+    }
+    .sim-row:hover {
+      background: var(--sim-card-hover);
+    }
+    .sim-sub {
+      background: var(--sim-sub-bg);
+      border: 1px solid var(--sim-sub-border);
+    }
+    .sim-btn {
+      background: var(--sim-btn-bg);
+      border: 1px solid var(--sim-btn-border);
+      color: var(--sim-fg);
+    }
+    .sim-btn:hover {
+      background: var(--sim-btn-hover);
+    }
+    .sim-btn-primary:hover {
+      background: var(--sim-accent);
+      border-color: var(--sim-accent);
+      color: var(--sim-accent-fg);
+    }
+    .disk-row-actions { opacity: 0; transition: opacity 150ms ease; }
+    .disk-card:hover .disk-row-actions, .disk-row:hover .disk-row-actions { opacity: 1; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+    <!-- Top Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg font-semibold tracking-tight">DiskTracker v1.0 — 最终定稿高保真 UI 原型</h1>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">团队评审定稿</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          切换「模拟桌面: 浅色/暗色」查看完整原生 macOS 亮/暗毛玻璃质感 · 点击磁盘折叠行平滑切换并记住状态 · 鼠标滑过温度曲线查看休眠断档。
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button id="toggleWallBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:opacity-90 transition cursor-pointer">模拟桌面: 暗色</button>
+        <button id="sim0EBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:opacity-90 transition cursor-pointer">模拟 0E 致命告警</button>
+        <button id="simHotBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:opacity-90 transition cursor-pointer">模拟外置盘过热</button>
+      </div>
+    </div>
+
+    <!-- Main Stage -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- LEFT: Self-contained macOS Appearance Simulation -->
+      <div id="simStage" class="sim-theme-dark lg:col-span-7 rounded-2xl border border-[var(--border)] overflow-hidden shadow-xl">
+        <!-- macOS Menu Bar -->
+        <div id="simMenuBar" class="h-9 px-3 flex items-center justify-between text-xs select-none relative" style="background:var(--sim-bar-bg);border-bottom:1px solid var(--sim-bar-border);color:var(--sim-bar-fg)">
+          <div class="flex items-center gap-3 opacity-85">
+            <span class="font-bold text-sm"></span>
+            <span class="font-semibold">Finder</span>
+            <span class="hidden sm:inline">文件</span>
+            <span class="hidden sm:inline">编辑</span>
+          </div>
+          <!-- MacBook Notch indicator -->
+          <div class="hidden sm:flex items-center justify-center w-24 h-4 bg-black rounded-b-lg text-[10px] text-white/35 absolute left-1/2 -translate-x-1/2 top-0">
+            Notch
+          </div>
+          <div class="flex items-center gap-2.5">
+            <!-- DiskTracker StatusItem -->
+            <div class="relative group">
+              <button id="statusItemBtn" class="h-[22px] px-1.5 rounded flex items-center gap-2 transition cursor-pointer"></button>
+              <!-- Native Tooltip Preview on Hover -->
+              <div id="trayTooltip" class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-0 top-8 z-30 w-72 rounded-xl p-2.5 text-xs space-y-1"
+                style="background:var(--sim-tooltip-bg);border:1px solid var(--sim-pop-border);color:var(--sim-fg);box-shadow:var(--sim-pop-shadow)"></div>
+            </div>
+            <div class="flex items-center gap-2 opacity-85 tabular">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                <path d="M2.5 6.2a8.2 8.2 0 0 1 11 0M4.8 8.8a5 5 0 0 1 6.4 0M7.2 11.4a1.5 1.5 0 0 1 1.6 0"/>
+              </svg>
+              <span>15:38</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Wallpaper Canvas -->
+        <div id="simDesktop" class="macos-desktop-dark p-4 sm:p-5 min-h-[620px] flex justify-end items-start relative">
+          <!-- 352pt Popover -->
+          <div id="popoverPanel" class="sim-popover w-full max-w-[356px] rounded-2xl overflow-hidden transition-all">
+            <!-- Compact 34pt Single-Line Toolbar -->
+            <div class="h-9 px-3 flex items-center justify-between gap-2 text-xs whitespace-nowrap" style="border-bottom:1px solid var(--sim-card-border)">
+              <span class="font-medium shrink-0" style="color:var(--sim-muted)" id="onlineCountLbl">3 块磁盘在线</span>
+              <div class="flex items-center gap-1.5 shrink-0" style="color:var(--sim-muted)">
+                <span class="text-[11px] tabular" id="footerStatus">IO 1s · 温度 5s · SMART 60s</span>
+                <button id="refreshBtn" title="立即刷新" class="w-6 h-6 rounded-md flex items-center justify-center shrink-0 transition cursor-pointer hover:opacity-100 opacity-80" style="color:var(--sim-fg)">↻</button>
+              </div>
+            </div>
+
+            <!-- Accordion Disk Stack -->
+            <div id="diskStack" class="p-3 space-y-2 max-h-[520px] overflow-y-auto"></div>
+
+            <!-- Generous Bottom Action Footer -->
+            <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs" style="background:var(--sim-footer-bg);border-top:1px solid var(--sim-card-border)">
+              <button id="jumpSettingsBtn" class="sim-btn sim-btn-primary px-2.5 py-1.5 rounded-lg font-medium flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+                <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="10" cy="10" r="2.8"/>
+                  <path d="M16.2 12.2a1.4 1.4 0 0 0 .28 1.54l.05.05a1.7 1.7 0 1 1-2.4 2.4l-.05-.05a1.4 1.4 0 0 0-1.54-.28 1.4 1.4 0 0 0-.85 1.28v.14a1.7 1.7 0 0 1-3.4 0v-.08a1.4 1.4 0 0 0-.92-1.28 1.4 1.4 0 0 0-1.54.28l-.05.05a1.7 1.7 0 1 1-2.4-2.4l.05-.05a1.4 1.4 0 0 0 .28-1.54 1.4 1.4 0 0 0-1.28-.85H2.7a1.7 1.7 0 0 1 0-3.4h.08a1.4 1.4 0 0 0 1.28-.92 1.4 1.4 0 0 0-.28-1.54l-.05-.05a1.7 1.7 0 1 1 2.4-2.4l.05.05a1.4 1.4 0 0 0 1.54.28h.07a1.4 1.4 0 0 0 .85-1.28V2.7a1.7 1.7 0 0 1 3.4 0v.08a1.4 1.4 0 0 0 .85 1.28 1.4 1.4 0 0 0 1.54-.28l.05-.05a1.7 1.7 0 1 1 2.4 2.4l-.05.05a1.4 1.4 0 0 0-.28 1.54v.07a1.4 1.4 0 0 0 1.28.85h.14a1.7 1.7 0 0 1 0 3.4h-.08a1.4 1.4 0 0 0-1.28.85z"/>
+                </svg>
+                <span>偏好设置</span>
+                <span class="opacity-60 text-[11px] font-mono">⌘,</span>
+              </button>
+              <div class="flex items-center gap-1" style="color:var(--sim-muted)">
+                <button id="copyAllReportBtn" class="px-2 py-1.5 rounded-lg transition cursor-pointer hover:opacity-100" style="color:var(--sim-muted)">复制报告</button>
+                <button id="quitBtn" class="px-2 py-1.5 rounded-lg transition cursor-pointer hover:opacity-100" style="color:var(--sim-muted)">退出</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="popoverClosedHint" class="hidden w-full text-center mt-28 text-xs" style="color:var(--sim-fg)">
+            菜单栏常态无底框显示 · 点击上方 DiskTracker 图标重新展开 352pt 下拉面板
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: 540pt-style 4-Tab Native Settings Window -->
+      <div class="lg:col-span-5 rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden shadow-sm">
+        <!-- Native Toolbar Tabs -->
+        <div class="px-4 pt-3 pb-2 border-b border-[var(--card-border)] bg-[var(--background)]">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold">DiskTracker 偏好设置</span>
+            <span class="text-xs text-[var(--muted-foreground)]">非沙盒公证版 · 零遥测</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1 text-xs">
+            <button data-tab="menubar" class="set-tab py-1.5 rounded-lg font-medium transition cursor-pointer">菜单栏</button>
+            <button data-tab="disks" class="set-tab py-1.5 rounded-lg font-medium transition cursor-pointer">磁盘</button>
+            <button data-tab="alerts" class="set-tab py-1.5 rounded-lg font-medium transition cursor-pointer">告警</button>
+            <button data-tab="general" class="set-tab py-1.5 rounded-lg font-medium transition cursor-pointer">通用</button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Menu Bar -->
+        <div id="tab-menubar" class="set-pane p-4 space-y-4 text-xs">
+          <!-- Width Safety Ruler -->
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-medium">刘海屏宽度安全尺</span>
+              <span id="widthStatusText" class="font-mono tabular font-semibold"></span>
+            </div>
+            <div class="h-2 rounded-full bg-[var(--border)] overflow-hidden relative">
+              <div id="widthMeterFill" class="h-full rounded-full transition-all duration-200"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-[var(--muted-foreground)] tabular">
+              <span>0pt</span>
+              <span>65pt 极佳</span>
+              <span>100pt 舒适</span>
+              <span>140pt+ 折叠风险</span>
+            </div>
+          </div>
+
+          <!-- 4 One-Click Presets -->
+          <div class="space-y-1.5">
+            <div class="font-medium text-[var(--muted-foreground)]">一键预设风格</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-preset="minimal" class="preset-card p-2.5 rounded-xl border text-left transition">
+                <div class="flex justify-between items-center font-semibold"><span>极简锚点</span><span class="font-mono text-[11px] opacity-75">~24pt</span></div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">仅空间实心饼图</div>
+              </button>
+              <button data-preset="balanced" class="preset-card p-2.5 rounded-xl border text-left transition">
+                <div class="flex justify-between items-center font-semibold"><span>轻盈核心 ★</span><span class="font-mono text-[11px] opacity-75">~58pt</span></div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">出厂默认 · 饼图 + 温度</div>
+              </button>
+              <button data-preset="power" class="preset-card p-2.5 rounded-xl border text-left transition">
+                <div class="flex justify-between items-center font-semibold"><span>效能全览</span><span class="font-mono text-[11px] opacity-75">~108pt</span></div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">饼图 + 温度 + R/W 读写</div>
+              </button>
+              <button data-preset="dual" id="dualPresetCard" class="preset-card p-2.5 rounded-xl border text-left transition">
+                <div class="flex justify-between items-center font-semibold"><span>双盘双显</span><span class="font-mono text-[11px] opacity-75">~122pt</span></div>
+                <div id="dualPresetDesc" class="text-[var(--muted-foreground)] mt-0.5">需先在「磁盘」勾选 ≥2 块硬盘</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Fine-Grained Module Controls -->
+          <div class="space-y-2.5">
+            <div class="font-medium text-[var(--muted-foreground)]">自定义模块微调</div>
+
+            <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--background)] space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="flex items-center gap-2 font-medium cursor-pointer">
+                  <input id="chkPie" type="checkbox" checked class="accent-[var(--primary)] w-3.5 h-3.5" />
+                  <span>空间指示器（Finder 口径）</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pl-5">
+                <select id="selPieStyle" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+                  <option value="filled">实心饼图 (16pt)</option>
+                  <option value="donut">极简环形 (16pt)</option>
+                  <option value="dualbar" id="optPieDual">双盘堆叠胶囊 (20pt)</option>
+                </select>
+                <select id="selPieText" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+                  <option value="none">仅图标（推荐）</option>
+                  <option value="free">附剩余空间 (388G)</option>
+                  <option value="percent">附已用比例 (61%)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--background)] space-y-2">
+              <label class="flex items-center gap-2 font-medium cursor-pointer">
+                <input id="chkTemp" type="checkbox" checked class="accent-[var(--primary)] w-3.5 h-3.5" />
+                <span>磁盘温度</span>
+              </label>
+              <div class="grid grid-cols-2 gap-2 pl-5">
+                <select id="selTempMode" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+                  <option value="hottest">智能最热盘（异源显标）</option>
+                  <option value="internal">锁定内置主盘</option>
+                  <option value="dual" id="optTempDual">双盘堆叠 (INT / 990)</option>
+                </select>
+                <span class="flex items-center text-[var(--muted-foreground)]">≥55°C 琥珀 / ≥65°C 红</span>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--background)] flex items-center justify-between">
+              <label class="flex items-center gap-2 font-medium cursor-pointer">
+                <input id="chkIO" type="checkbox" class="accent-[var(--primary)] w-3.5 h-3.5" />
+                <span>实时读写速度（R / W · 44pt）</span>
+              </label>
+              <span class="text-[var(--muted-foreground)]">&lt;100KB/s 静默</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Disks -->
+        <div id="tab-disks" class="set-pane hidden p-4 space-y-3 text-xs">
+          <div class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] leading-relaxed">
+            <span class="font-semibold">菜单栏监控范围：</span>勾选需要监控的硬盘，未勾选的硬盘<strong>不会出现在菜单栏</strong>（仍可在下拉面板查看或推出）。配置按硬件序列号持久保存。
+          </div>
+          <div id="settingsDiskList" class="space-y-2"></div>
+          <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--background)] flex items-center justify-between">
+            <div>
+              <div class="font-medium">显示虚拟磁盘（.dmg / SMB / 系统卷）</div>
+              <div class="text-[var(--muted-foreground)]">默认关闭以保持下拉面板纯净</div>
+            </div>
+            <input type="checkbox" class="accent-[var(--primary)] w-4 h-4" />
+          </div>
+        </div>
+
+        <!-- Tab 3: Alerts -->
+        <div id="tab-alerts" class="set-pane hidden p-4 space-y-3 text-xs">
+          <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--background)] space-y-2">
+            <div class="font-semibold">温度告警阈值（含 5°C 迟滞回差 + 30s 门槛 + 30m 冷却）</div>
+            <div class="flex justify-between"><span>内置 Apple SSD 告警线</span><span class="font-mono font-semibold">55°C 预警 / 65°C 告警</span></div>
+            <div class="flex justify-between"><span>外置雷电 NVMe（990 PRO）覆盖线</span><span class="font-mono font-semibold">60°C 预警 / 70°C 告警</span></div>
+          </div>
+          <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--background)] flex items-center justify-between">
+            <div>
+              <div class="font-medium">0E 介质错误 / Critical Warning 强制通知</div>
+              <div class="text-[var(--muted-foreground)]">出现非零错误即刻弹窗并点亮托盘红色警示三角</div>
+            </div>
+            <input type="checkbox" checked class="accent-[var(--primary)] w-4 h-4" />
+          </div>
+          <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--background)] flex items-center justify-between">
+            <div>
+              <div class="font-medium">低可用空间预警（Finder 口径）</div>
+              <div class="text-[var(--muted-foreground)]">剩余 &lt; 10% 或 &lt; 30 GB 时提醒</div>
+            </div>
+            <input type="checkbox" checked class="accent-[var(--primary)] w-4 h-4" />
+          </div>
+        </div>
+
+        <!-- Tab 4: General -->
+        <div id="tab-general" class="set-pane hidden p-4 space-y-3 text-xs">
+          <!-- Refresh Intervals Card -->
+          <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--background)] space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold">分级刷新频率</span>
+              <span class="text-[11px] text-[var(--muted-foreground)]">休眠自动挂起</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div>实时读写速度（R / W）</div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">仅在开启读写模块或展开面板时运行</div>
+              </div>
+              <select id="selFreqIO" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono shrink-0">
+                <option value="1s" selected>1 秒（默认）</option>
+                <option value="2s">2 秒</option>
+                <option value="5s">5 秒</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span>磁盘温度</span>
+              <select id="selFreqTemp" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono shrink-0">
+                <option value="5s" selected>5 秒（默认）</option>
+                <option value="10s">10 秒</option>
+                <option value="30s">30 秒</option>
+                <option value="60s">60 秒</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span>磁盘空间（饼图 / 剩余）</span>
+              <select id="selFreqSpace" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono shrink-0">
+                <option value="15s" selected>15 秒（默认）</option>
+                <option value="30s">30 秒</option>
+                <option value="60s">60 秒</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div>SMART 寿命指标</div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">通电时长 / 健康度 / TBW / 0E 错误</div>
+              </div>
+              <select id="selFreqSmart" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono shrink-0">
+                <option value="30s">30 秒</option>
+                <option value="60s" selected>60 秒（默认）</option>
+                <option value="5m">5 分钟</option>
+                <option value="10m">10 分钟</option>
+                <option value="manual">仅打开面板时</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--background)] space-y-2.5">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span>登录 macOS 时自动启动（SMAppService）</span>
+              <input type="checkbox" checked class="accent-[var(--primary)] w-4 h-4" />
+            </label>
+            <div class="flex items-center justify-between">
+              <span>容量进制</span>
+              <span class="font-mono text-[var(--muted-foreground)]">十进制 1000（对齐 Finder）</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>温度单位</span>
+              <span class="font-mono text-[var(--muted-foreground)]">摄氏度 (°C)</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>SMART 通道</span>
+              <span class="font-mono text-[var(--success)]">100% 原生 IOKit（零依赖）</span>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)] leading-relaxed">
+            <div class="font-medium text-[var(--foreground)] mb-1">隐私与零遥测说明</div>
+            本软件通过 macOS 原生 IOKit 直连读取本地硬盘健康与温度数据（非 App Sandbox），全部计算与 24h 温度快照（&lt;50 KB）均严格存储于本机，绝不发起任何数据上报。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-3.5 py-2 rounded-xl bg-[var(--foreground)] text-[var(--background)] text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    const disks = [
+      {
+        id: 'internal',
+        serial: 'C02APP1024Z99',
+        name: 'Macintosh HD',
+        model: 'APPLE SSD AP1024Z',
+        shortTag: 'INT',
+        monitorInMenuBar: true,
+        external: false,
+        smartSupported: true,
+        smartChannel: '原生 NVMe',
+        interface: 'Apple NVMe · PCIe',
+        isAPFS: true,
+        totalGB: 1000,
+        actualUsedGB: 612,
+        purgeableGB: 70,
+        health: 98,
+        powerOnHours: 1842,
+        tbw: 24.6,
+        spare: 100,
+        cycles: 412,
+        mediaErrors: 0,
+        temp: 39,
+        warnTemp: 55,
+        alertTemp: 65,
+        readMB: 124,
+        writeMB: 0.03,
+        history: {
+          '15m': [
+            { t: '15:24', v: 38 }, { t: '15:26', v: 38 }, { t: '15:28', v: 39 }, { t: '15:30', v: 40 },
+            { t: '15:32', v: 39 }, { t: '15:34', v: 39 }, { t: '15:36', v: 40 }, { t: '15:38', v: 39 }
+          ],
+          '1h': [
+            { t: '14:40', v: 37 }, { t: '14:46', v: 38 }, { t: '14:52', v: 40 }, { t: '14:58', v: 41 },
+            { t: '15:04', v: 39 }, { t: '15:10', v: 38 }, { t: '15:16', v: 38 }, { t: '15:22', v: 39 },
+            { t: '15:28', v: 40 }, { t: '15:34', v: 39 }, { t: '15:38', v: 39 }
+          ],
+          '24h': [
+            { t: '21:00', v: 42 }, { t: '22:30', v: 40 }, { t: '00:00', v: 38 },
+            { t: '01:30', v: null }, { t: '04:00', v: null }, { t: '07:00', v: null },
+            { t: '09:00', v: 33 }, { t: '10:30', v: 38 }, { t: '12:00', v: 41 }, { t: '13:30', v: 40 }, { t: '15:38', v: 39 }
+          ]
+        }
+      },
+      {
+        id: 'external',
+        serial: 'S69ENX0T801492',
+        name: 'Samsung 990 PRO',
+        model: 'Samsung SSD 990 PRO 2TB',
+        shortTag: '990',
+        monitorInMenuBar: false,
+        external: true,
+        smartSupported: true,
+        smartChannel: '原生 NVMe (TB4)',
+        interface: 'USB4 / TB4 NVMe',
+        isAPFS: true,
+        totalGB: 2000,
+        actualUsedGB: 1180,
+        purgeableGB: 42,
+        health: 99,
+        powerOnHours: 628,
+        tbw: 11.2,
+        spare: 100,
+        cycles: 146,
+        mediaErrors: 0,
+        temp: 47,
+        warnTemp: 60,
+        alertTemp: 70,
+        readMB: 486,
+        writeMB: 138,
+        ejectError: null,
+        history: {
+          '15m': [
+            { t: '15:24', v: 44 }, { t: '15:26', v: 45 }, { t: '15:28', v: 47 }, { t: '15:30', v: 49 },
+            { t: '15:32', v: 48 }, { t: '15:34', v: 47 }, { t: '15:36', v: 46 }, { t: '15:38', v: 47 }
+          ],
+          '1h': [
+            { t: '14:40', v: 41 }, { t: '14:46', v: 43 }, { t: '14:52', v: 46 }, { t: '14:58', v: 51 },
+            { t: '15:04', v: 50 }, { t: '15:10', v: 48 }, { t: '15:16', v: 46 }, { t: '15:22', v: 45 },
+            { t: '15:28', v: 47 }, { t: '15:34', v: 48 }, { t: '15:38', v: 47 }
+          ],
+          '24h': [
+            { t: '21:00', v: 48 }, { t: '22:30', v: 46 }, { t: '00:00', v: 44 },
+            { t: '01:30', v: null }, { t: '04:00', v: null }, { t: '07:00', v: null },
+            { t: '09:00', v: 36 }, { t: '10:30', v: 44 }, { t: '12:00', v: 53 }, { t: '13:30', v: 49 }, { t: '15:38', v: 47 }
+          ]
+        }
+      },
+      {
+        id: 'usb',
+        serial: 'USB-SANDISK-0042',
+        name: 'SanDisk Extreme',
+        model: 'USB 3.2 Flash Drive',
+        shortTag: 'USB',
+        monitorInMenuBar: false,
+        external: true,
+        smartSupported: false,
+        smartChannel: '不支持（普通 USB）',
+        interface: 'USB 3.2 · ExFAT',
+        isAPFS: false,
+        totalGB: 256,
+        actualUsedGB: 108,
+        purgeableGB: 0,
+        readMB: 0.02,
+        writeMB: 0.01,
+        ejectError: null
+      }
+    ];
+
+    const savedExpanded = (() => {
+      try { return localStorage.getItem('disktracker_last_expanded') || 'internal'; } catch { return 'internal'; }
+    })();
+
+    const state = {
+      popoverOpen: true,
+      desktopDark: true,
+      expandedId: disks.some(d => d.id === savedExpanded) ? savedExpanded : 'internal',
+      confirmEjectId: null,
+      rangeByDisk: { internal: '24h', external: '24h' },
+      activeTab: 'menubar',
+      preset: 'balanced',
+      showPie: true,
+      pieStyle: 'filled',
+      pieText: 'none',
+      showTemp: true,
+      tempMode: 'hottest',
+      showIO: false,
+      sim0E: false,
+      simHot: false,
+      freqIO: '1s',
+      freqTemp: '5s',
+      freqSpace: '15s',
+      freqSmart: '60s'
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.opacity = '1';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.opacity = '0'; }, 2200);
+    }
+
+    function fmtRW(mb) {
+      if (mb < 0.1) return { txt: '0K', idle: true };
+      if (mb >= 1000) return { txt: (mb / 1024).toFixed(1) + 'G', idle: false };
+      return { txt: Math.round(mb) + 'M', idle: false };
+    }
+
+    function makePie16(size, usage, style, color, secondaryUsage = null) {
+      const r = size / 2;
+      if (style === 'dualbar' && secondaryUsage !== null) {
+        return `<svg width="20" height="16" viewBox="0 0 20 16">
+          <rect x="0.5" y="2.2" width="19" height="4.5" rx="2.2" fill="${color}" opacity="0.22"/>
+          <rect x="0.5" y="2.2" width="${(19 * usage).toFixed(1)}" height="4.5" rx="2.2" fill="${color}"/>
+          <rect x="0.5" y="9.2" width="19" height="4.5" rx="2.2" fill="${color}" opacity="0.22"/>
+          <rect x="0.5" y="9.2" width="${(19 * secondaryUsage).toFixed(1)}" height="4.5" rx="2.2" fill="${color}" opacity="0.82"/>
+        </svg>`;
+      }
+      if (style === 'filled' || style === 'dualbar') {
+        const strokeR = r - 1.25, innerR = strokeR - 1.75;
+        const clamped = usage >= 0.96 && usage < 1 ? 0.966 : usage;
+        const angle = clamped * 2 * Math.PI - Math.PI / 2;
+        const x = r + innerR * Math.cos(angle), y = r + innerR * Math.sin(angle);
+        return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+          <circle cx="${r}" cy="${r}" r="${strokeR}" fill="none" stroke="${color}" stroke-width="1.25" opacity="0.85"/>
+          <path d="M ${r} ${r} L ${r} ${(r - innerR).toFixed(2)} A ${innerR.toFixed(2)} ${innerR.toFixed(2)} 0 ${clamped > 0.5 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)} Z" fill="${color}"/>
+        </svg>`;
+      }
+      const ringR = r - 2.2, circ = 2 * Math.PI * ringR;
+      const clamped = usage >= 0.92 && usage < 1 ? 0.958 : usage;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+        <circle cx="${r}" cy="${r}" r="${ringR}" fill="none" stroke="${color}" stroke-width="2.25" opacity="0.22"/>
+        <circle cx="${r}" cy="${r}" r="${ringR}" fill="none" stroke="${color}" stroke-width="2.25"
+          stroke-dasharray="${(clamped * circ).toFixed(2)} ${circ.toFixed(2)}" stroke-linecap="${usage >= 0.92 ? 'butt' : 'round'}" transform="rotate(-90 ${r} ${r})"/>
+      </svg>`;
+    }
+
+    function makeFinderDonut(d) {
+      const size = 66, r = 26, cx = 33, cy = 33, circ = 2 * Math.PI * r;
+      const usedPct = d.actualUsedGB / d.totalGB;
+      const purgePct = d.purgeableGB / d.totalGB;
+      const usedLen = usedPct * circ;
+      const gap = d.purgeableGB > 0 ? 1.5 : 0;
+      const purgeLen = Math.max(0, purgePct * circ - gap);
+      const accent = usedPct > 0.92 ? 'var(--sim-err)' : (usedPct > 0.85 ? 'var(--sim-warn)' : 'var(--sim-accent)');
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="shrink-0">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--sim-track)" stroke-width="7"/>
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${accent}" stroke-width="7"
+            stroke-dasharray="${usedLen.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/>
+          ${d.purgeableGB > 0 ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--sim-accent-soft)" stroke-width="7"
+            stroke-dasharray="${purgeLen.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-(usedLen + gap)).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/>` : ''}
+          <text x="${cx}" y="${cy + 1}" text-anchor="middle" fill="var(--sim-fg)" font-size="13" font-weight="700" class="tabular">${Math.round(usedPct * 100)}%</text>
+          <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="var(--sim-muted)" font-size="8.5">已用</text>
+        </svg>
+      `;
+    }
+
+    function makeInteractiveTempChart(d) {
+      const range = state.rangeByDisk[d.id] || '24h';
+      const data = d.history[range].map((pt, i, arr) => (i === arr.length - 1 && pt.v !== null) ? { t: pt.t, v: d.temp } : pt);
+      const w = 304, h = 58, padX = 4, padY = 6;
+      const vals = data.filter(p => p.v !== null).map(p => p.v);
+      const minV = Math.min(...vals) - 3;
+      const rawMax = Math.max(...vals);
+      const showWarnLine = rawMax >= d.alertTemp - 10;
+      const maxV = Math.max(rawMax + 3, showWarnLine ? d.alertTemp + 3 : rawMax + 3);
+      const xOf = i => padX + (i / (data.length - 1)) * (w - padX * 2);
+      const yOf = v => h - padY - ((v - minV) / (maxV - minV)) * (h - padY * 2);
+
+      const segments = [];
+      let cur = [];
+      let gapStart = null, gapEnd = null;
+      data.forEach((p, i) => {
+        if (p.v === null) {
+          if (cur.length) { segments.push(cur); cur = []; }
+          if (gapStart === null) gapStart = i;
+          gapEnd = i;
+        } else {
+          cur.push({ x: xOf(i), y: yOf(p.v), v: p.v, t: p.t, i });
+        }
+      });
+      if (cur.length) segments.push(cur);
+
+      const strokeCol = d.temp >= d.alertTemp ? 'var(--sim-err)' : (d.temp >= d.warnTemp ? 'var(--sim-warn)' : 'var(--sim-accent)');
+      const gradId = `tg-${d.id}-${range}`;
+      const pathsHTML = segments.map(seg => {
+        const lp = seg.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        const ap = `${lp} L ${seg[seg.length - 1].x.toFixed(1)} ${h - padY} L ${seg[0].x.toFixed(1)} ${h - padY} Z`;
+        return `<path d="${ap}" fill="url(#${gradId})"/><path d="${lp}" fill="none" stroke="${strokeCol}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }).join('');
+
+      let gapRectHTML = '';
+      if (gapStart !== null) {
+        const gx1 = xOf(Math.max(0, gapStart - 0.5));
+        const gx2 = xOf(Math.min(data.length - 1, gapEnd + 0.5));
+        const gw = gx2 - gx1;
+        gapRectHTML = `
+          <rect x="${gx1.toFixed(1)}" y="${padY}" width="${gw.toFixed(1)}" height="${h - padY * 2}" rx="3" fill="var(--sim-gap-fill)"/>
+          ${gw > 32 ? `<text x="${(gx1 + gw / 2).toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="var(--sim-muted)" font-size="9">☾ 休眠</text>` : ''}
+        `;
+      }
+
+      const warnY = yOf(d.alertTemp);
+      const lastSeg = segments[segments.length - 1];
+      const lastPt = lastSeg[lastSeg.length - 1];
+
+      return `
+        <div class="relative temp-chart-wrap" data-disk="${d.id}" data-range="${range}">
+          <svg viewBox="0 0 ${w} ${h}" class="w-full h-14 overflow-visible cursor-crosshair">
+            <defs>
+              <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.24"/>
+                <stop offset="100%" stop-color="${strokeCol}" stop-opacity="0.02"/>
+              </linearGradient>
+            </defs>
+            ${gapRectHTML}
+            ${showWarnLine ? `<line x1="${padX}" y1="${warnY.toFixed(1)}" x2="${w - padX}" y2="${warnY.toFixed(1)}" stroke="var(--sim-err)" stroke-dasharray="3 3" stroke-width="1" opacity="0.55"/>` : ''}
+            ${pathsHTML}
+            <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="2.8" fill="${strokeCol}"/>
+            <line class="scrub-line hidden" x1="0" y1="${padY}" x2="0" y2="${h - padY}" stroke="var(--sim-muted)" stroke-width="1" stroke-dasharray="2 2"/>
+            <circle class="scrub-dot hidden" cx="0" cy="0" r="3.4" fill="${strokeCol}" stroke="var(--sim-card-bg)" stroke-width="1.5"/>
+          </svg>
+        </div>
+      `;
+    }
+
+    function computeTrayWidthAndRender() {
+      const stage = document.getElementById('simStage');
+      const desktop = document.getElementById('simDesktop');
+      const btn = document.getElementById('statusItemBtn');
+
+      stage.classList.toggle('sim-theme-dark', state.desktopDark);
+      stage.classList.toggle('sim-theme-light', !state.desktopDark);
+      desktop.className = `${state.desktopDark ? 'macos-desktop-dark' : 'macos-desktop-light'} p-4 sm:p-5 min-h-[620px] flex justify-end items-start relative`;
+
+      const fg = state.desktopDark ? '#f5f5f7' : '#1d1d1f';
+      const warnCol = state.desktopDark ? '#FFB340' : '#C26D00';
+      const errCol = state.desktopDark ? '#FF453A' : '#D70015';
+
+      btn.style.background = state.popoverOpen
+        ? (state.desktopDark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.11)')
+        : 'transparent';
+
+      const monitored = disks.filter(d => d.monitorInMenuBar);
+      const monitoredSmart = monitored.filter(d => d.smartSupported);
+      const primary = monitored[0] || null;
+      const secondary = monitored[1] || null;
+      const parts = [];
+      let width = 8;
+
+      if (monitored.length > 0 && state.showPie && primary) {
+        const usage = primary.actualUsedGB / primary.totalGB;
+        const secUsage = secondary ? (secondary.actualUsedGB / secondary.totalGB) : null;
+        const finderAvail = primary.totalGB - primary.actualUsedGB;
+        const useDualBar = state.pieStyle === 'dualbar' && secondary !== null;
+        let lbl = '';
+        if (!useDualBar) {
+          if (state.pieText === 'free') { lbl = `<span class="text-[11px] font-medium tabular">${finderAvail}G</span>`; width += 30; }
+          else if (state.pieText === 'percent') { lbl = `<span class="text-[11px] font-medium tabular">${Math.round(usage * 100)}%</span>`; width += 26; }
+        }
+        parts.push(`<div class="flex items-center gap-1">${makePie16(16, usage, useDualBar ? 'dualbar' : (state.pieStyle === 'dualbar' ? 'filled' : state.pieStyle), fg, secUsage)}${lbl}</div>`);
+        width += useDualBar ? 20 : 16;
+      }
+
+      if (monitoredSmart.length > 0 && state.showTemp) {
+        if (parts.length) width += 8;
+        if (state.tempMode === 'dual' && monitoredSmart.length >= 2) {
+          const t0 = monitoredSmart[0], t1 = monitoredSmart[1];
+          const c0 = t0.temp >= t0.alertTemp ? errCol : (t0.temp >= t0.warnTemp ? warnCol : fg);
+          const c1 = t1.temp >= t1.alertTemp ? errCol : (t1.temp >= t1.warnTemp ? warnCol : fg);
+          parts.push(`<div class="flex flex-col justify-center tabular leading-[10px]" style="width:46px">
+            <div class="flex justify-between items-baseline" style="color:${c0}"><span class="text-[7.5px] font-medium opacity-60">${t0.shortTag}</span><span class="text-[9.5px] font-semibold">${t0.temp}°</span></div>
+            <div class="flex justify-between items-baseline" style="color:${c1}"><span class="text-[7.5px] font-medium opacity-75">${t1.shortTag}</span><span class="text-[9.5px] font-semibold">${t1.temp}°</span></div>
+          </div>`);
+          width += 46;
+        } else {
+          let target = monitoredSmart[0];
+          if (state.tempMode === 'hottest') {
+            target = monitoredSmart.reduce((a, b) => (b.temp > a.temp ? b : a), monitoredSmart[0]);
+          } else if (state.tempMode === 'internal') {
+            target = monitoredSmart.find(d => !d.external) || monitoredSmart[0];
+          }
+          const tCol = target.temp >= target.alertTemp ? errCol : (target.temp >= target.warnTemp ? warnCol : fg);
+          if (monitoredSmart.length > 1 && target.id !== monitoredSmart[0].id) {
+            parts.push(`<div class="flex flex-col items-center leading-none tabular" style="color:${tCol};width:26px">
+              <span class="text-[7.5px] font-medium tracking-[0.3px] opacity-70">${target.shortTag}</span>
+              <span class="text-[10.5px] font-semibold">${target.temp}°</span>
+            </div>`);
+          } else {
+            parts.push(`<span class="text-[12px] font-medium tabular leading-none" style="color:${tCol};width:26px;text-align:right">${target.temp}°</span>`);
+          }
+          width += 26;
+        }
+      }
+
+      if (monitored.length > 0 && state.showIO) {
+        if (parts.length) width += 8;
+        const rSum = monitored.reduce((s, d) => s + d.readMB, 0);
+        const wSum = monitored.reduce((s, d) => s + d.writeMB, 0);
+        const r = fmtRW(rSum);
+        const w = fmtRW(wSum);
+        parts.push(`<div class="flex flex-col justify-center tabular leading-[10px]" style="width:44px">
+          <div class="flex justify-between items-baseline" style="opacity:${r.idle ? 0.38 : 1}"><span class="text-[7.5px] font-bold opacity-60">R</span><span class="text-[9px] font-semibold">${r.txt}</span></div>
+          <div class="flex justify-between items-baseline" style="opacity:${w.idle ? 0.38 : 1}"><span class="text-[7.5px] font-bold opacity-60">W</span><span class="text-[9px] font-semibold">${w.txt}</span></div>
+        </div>`);
+        width += 44;
+      }
+
+      const anyCritical = disks.some(d => (d.mediaErrors || 0) > 0 || (d.monitorInMenuBar && d.smartSupported && d.temp >= d.alertTemp));
+      if (anyCritical) {
+        if (parts.length) width += 8;
+        parts.push(`<svg width="12" height="12" viewBox="0 0 16 16" fill="${errCol}"><path d="M7.13 2.5a1 1 0 0 1 1.74 0l5.6 9.75A1 1 0 0 1 13.6 13.75H2.4a1 1 0 0 1-.87-1.5l5.6-9.75zM8 6a.75.75 0 0 0-.75.75v2.5a.75.75 0 0 0 1.5 0v-2.5A.75.75 0 0 0 8 6zm0 6a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8z"/></svg>`);
+        width += 12;
+      }
+
+      if (!parts.length) {
+        parts.push(`<svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="${fg}" stroke-width="1.35"><rect x="1.2" y="1.2" width="13.6" height="9.6" rx="2.2"/><circle cx="4.6" cy="6" r="1.1" fill="${fg}" stroke="none"/><line x1="7.6" y1="6" x2="11.8" y2="6" stroke-linecap="round"/></svg>`);
+        width = 24;
+      }
+
+      btn.innerHTML = parts.join('');
+
+      document.getElementById('trayTooltip').innerHTML = `
+        <div class="font-semibold pb-1" style="color:var(--sim-muted);border-bottom:1px solid var(--sim-card-border)">DiskTracker · 实时悬停摘要</div>
+        ${disks.map(d => {
+          const avail = d.totalGB - d.actualUsedGB;
+          return `<div class="flex justify-between tabular">
+            <span class="truncate pr-2 font-medium">${d.name}</span>
+            <span class="shrink-0" style="color:var(--sim-muted)">可用 ${avail}G · ${d.smartSupported ? d.temp + '°C' : '无SMART'}</span>
+          </div>`;
+        }).join('')}
+      `;
+
+      const st = document.getElementById('widthStatusText');
+      const fill = document.getElementById('widthMeterFill');
+      fill.style.width = `${Math.min(100, Math.round((width / 160) * 100))}%`;
+      if (width <= 65) {
+        st.textContent = `~${width} pt · 刘海极佳`;
+        st.style.color = 'var(--success)';
+        fill.style.background = 'var(--success)';
+      } else if (width <= 100) {
+        st.textContent = `~${width} pt · 标准舒适`;
+        st.style.color = 'var(--primary)';
+        fill.style.background = 'var(--primary)';
+      } else if (width <= 140) {
+        st.textContent = `~${width} pt · 14" 刘海偏宽预警`;
+        st.style.color = 'var(--warning)';
+        fill.style.background = 'var(--warning)';
+      } else {
+        st.textContent = `~${width} pt · 极易被刘海折叠`;
+        st.style.color = 'var(--error)';
+        fill.style.background = 'var(--error)';
+      }
+    }
+
+    function renderPopover() {
+      document.getElementById('popoverPanel').classList.toggle('hidden', !state.popoverOpen);
+      document.getElementById('popoverClosedHint').classList.toggle('hidden', state.popoverOpen);
+
+      const stack = document.getElementById('diskStack');
+      stack.innerHTML = disks.map(d => {
+        const expanded = state.expandedId === d.id;
+        const availGB = d.totalGB - d.actualUsedGB;
+        const usedPct = Math.round((d.actualUsedGB / d.totalGB) * 100);
+        const hasAlert = (d.mediaErrors || 0) > 0 || (d.smartSupported && d.temp >= d.alertTemp);
+        const isWarm = d.smartSupported && d.temp >= d.warnTemp && d.temp < d.alertTemp;
+        const tempColor = hasAlert ? 'var(--sim-err)' : (isWarm ? 'var(--sim-warn)' : 'var(--sim-fg)');
+
+        if (!expanded) {
+          const confirming = state.confirmEjectId === d.id;
+          return `
+            <div data-expand="${d.id}" class="disk-row sim-row relative rounded-xl px-3 py-2 cursor-pointer transition space-y-2 overflow-hidden">
+              ${hasAlert ? `<span class="absolute left-0 top-0 bottom-0 w-[3px]" style="background:var(--sim-err)"></span>` : ''}
+              <div class="flex items-center gap-2.5">
+                <div class="sim-sub w-6 h-6 rounded-md flex items-center justify-center shrink-0 text-xs" style="color:var(--sim-muted)">
+                  ${d.external ? '⛁' : '▣'}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-1 text-xs">
+                    <span class="font-medium truncate" style="color:var(--sim-fg)">${d.name}</span>
+                    <span class="tabular font-semibold" style="color:${d.smartSupported ? tempColor : 'var(--sim-muted)'}">${d.smartSupported ? d.temp + '°C' : '无SMART'}</span>
+                  </div>
+                  <div class="flex items-center gap-2 mt-1">
+                    <div class="w-16 h-1.5 rounded-full overflow-hidden shrink-0" style="background:var(--sim-track)">
+                      <div class="h-full rounded-full" style="width:${usedPct}%;background:var(--sim-accent)"></div>
+                    </div>
+                    <span class="text-[11px] tabular truncate" style="color:var(--sim-muted)">可用 ${availGB} GB</span>
+                  </div>
+                </div>
+                ${d.external ? `<button data-eject="${d.id}" title="安全推出 ${d.name}" class="eject-btn sim-btn sim-btn-primary w-6 h-6 rounded-md flex items-center justify-center text-[11px] shrink-0 transition cursor-pointer">⏏</button>` : ''}
+              </div>
+              ${confirming ? `
+                <div class="eject-confirm-bar rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs" style="background:var(--sim-sub-bg);border:1px solid var(--sim-sub-border)">
+                  <span class="truncate" style="color:var(--sim-fg)">确认推出「${d.name}」？</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button data-cancel-eject="${d.id}" class="sim-btn px-2 py-0.5 rounded-md text-[11px] cursor-pointer">取消</button>
+                    <button data-confirm-eject="${d.id}" class="px-2 py-0.5 rounded-md text-[11px] font-medium text-white cursor-pointer" style="background:var(--sim-accent)">确认推出</button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        const rFmt = fmtRW(d.readMB), wFmt = fmtRW(d.writeMB);
+        const totalIO = Math.max(1, d.readMB + d.writeMB);
+        const rShare = Math.round((d.readMB / totalIO) * 100);
+        const range = state.rangeByDisk[d.id] || '24h';
+        const vals = d.smartSupported ? d.history[range].filter(p => p.v !== null).map(p => p.v) : [];
+        const minT = vals.length ? Math.min(...vals, d.temp) : 0;
+        const maxT = vals.length ? Math.max(...vals, d.temp) : 0;
+
+        return `
+          <div class="disk-card sim-card relative rounded-xl p-3 space-y-2.5 overflow-hidden" style="${hasAlert ? 'border-color:var(--sim-err-border)' : ''}">
+            ${hasAlert ? `<span class="absolute left-0 top-0 bottom-0 w-[3px]" style="background:var(--sim-err)"></span>` : ''}
+            <!-- Header (34pt) -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[13px] font-semibold truncate" style="color:var(--sim-fg)">${d.name}</span>
+                  <span class="sim-sub px-1.5 py-0.5 rounded text-[10px] font-medium" style="color:var(--sim-muted)">${d.shortTag}</span>
+                </div>
+                <div class="text-[11px] truncate mt-0.5" style="color:var(--sim-muted)">${d.interface} · ${d.totalGB >= 1000 ? (d.totalGB / 1000) + ' TB' : d.totalGB + ' GB'}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button data-finder="${d.name}" title="在访达中打开" class="disk-row-actions sim-btn px-1.5 py-0.5 rounded text-[11px] cursor-pointer">访达</button>
+                ${d.external ? `<button data-eject="${d.id}" title="安全推出" class="eject-btn sim-btn sim-btn-primary w-6 h-6 rounded-md flex items-center justify-center text-[11px] transition cursor-pointer">⏏</button>` : ''}
+                ${d.smartSupported ? `<span class="text-[15px] font-bold tabular pl-0.5" style="color:${tempColor}">${d.temp}°C</span>` : ''}
+              </div>
+            </div>
+
+            <!-- Inline 2-Step Eject Confirmation -->
+            ${state.confirmEjectId === d.id ? `
+              <div class="eject-confirm-bar rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs" style="background:var(--sim-sub-bg);border:1px solid var(--sim-sub-border)">
+                <span class="truncate" style="color:var(--sim-fg)">确认安全推出「${d.name}」？</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button data-cancel-eject="${d.id}" class="sim-btn px-2 py-0.5 rounded-md text-[11px] cursor-pointer">取消</button>
+                  <button data-confirm-eject="${d.id}" class="px-2 py-0.5 rounded-md text-[11px] font-medium text-white cursor-pointer" style="background:var(--sim-accent)">确认推出</button>
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Inline Eject Busy Feedback -->
+            ${d.ejectError ? `
+              <div class="rounded-lg px-2.5 py-1.5 flex items-center justify-between text-xs" style="background:var(--sim-warn-bg);border:1px solid var(--sim-warn-border);color:var(--sim-warn)">
+                <span>无法推出：正被 <code class="font-mono font-semibold">${d.ejectError}</code> 占用</span>
+                <button data-clear-eject="${d.id}" class="underline text-[11px] cursor-pointer">忽略</button>
+              </div>
+            ` : ''}
+
+            <!-- 0E Critical SMART Red Banner (32pt) -->
+            ${(d.mediaErrors || 0) > 0 ? `
+              <div class="rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs" style="background:var(--sim-err-bg);border:1px solid var(--sim-err-border);color:var(--sim-err)">
+                <span class="font-medium truncate">⚠ 检测到 0E 介质错误 (${d.mediaErrors}) · 请立即备份</span>
+                <button data-copy-smart="${d.id}" class="px-2 py-0.5 rounded-md text-white text-[11px] font-medium shrink-0 cursor-pointer" style="background:var(--sim-err)">复制报告</button>
+              </div>
+            ` : ''}
+
+            <!-- Finder-Aligned Space Donut + Legend -->
+            <div class="flex items-center gap-3">
+              ${makeFinderDonut(d)}
+              <div class="flex-1 min-w-0 space-y-1 text-xs tabular">
+                <div class="flex justify-between">
+                  <span class="flex items-center gap-1.5" style="color:var(--sim-muted)"><i class="w-2 h-2 rounded-full inline-block" style="background:var(--sim-accent)"></i>已用空间</span>
+                  <span class="font-medium" style="color:var(--sim-fg)">${d.actualUsedGB} GB</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="flex items-center gap-1.5" style="color:var(--sim-muted)"><i class="w-2 h-2 rounded-full inline-block" style="background:var(--sim-track)"></i>可用空间</span>
+                  <span class="font-semibold" style="color:var(--sim-fg)">${availGB} GB</span>
+                </div>
+                ${d.purgeableGB > 0 ? `
+                  <div class="flex justify-between pl-3 text-[11px]" style="color:var(--sim-muted)" title="macOS 会在需要空间时自动释放本地快照与缓存，Finder 已将其计入可用空间">
+                    <span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full inline-block" style="background:var(--sim-accent-soft)"></i>↳ 含可清除</span>
+                    <span>${d.purgeableGB} GB</span>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Decoupled R/W Micro Strip (26pt) -->
+            <div class="sim-sub rounded-lg px-2.5 py-1.5 space-y-1">
+              <div class="flex items-center justify-between text-xs tabular">
+                <span style="color:${rFmt.idle ? 'var(--sim-muted)' : 'var(--sim-fg)'};opacity:${rFmt.idle ? 0.65 : 1}" class="${rFmt.idle ? '' : 'font-medium'}">R <span class="font-mono">${rFmt.idle ? '0 KB/s' : Math.round(d.readMB) + ' MB/s'}</span></span>
+                <span style="color:${wFmt.idle ? 'var(--sim-muted)' : 'var(--sim-fg)'};opacity:${wFmt.idle ? 0.65 : 1}" class="${wFmt.idle ? '' : 'font-medium'}">W <span class="font-mono">${wFmt.idle ? '0 KB/s' : Math.round(d.writeMB) + ' MB/s'}</span></span>
+              </div>
+              <div class="h-1 rounded-full overflow-hidden flex" style="background:var(--sim-track)">
+                <div class="h-full transition-all" style="width:${rFmt.idle && wFmt.idle ? 0 : rShare}%;background:var(--sim-accent)"></div>
+                <div class="h-full transition-all" style="width:${rFmt.idle && wFmt.idle ? 0 : (100 - rShare)}%;background:var(--sim-accent-soft)"></div>
+              </div>
+            </div>
+
+            ${d.smartSupported ? `
+              <!-- Interactive Temperature Curve with Sleep Gap -->
+              <div class="sim-sub rounded-lg p-2 space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <div class="flex items-center gap-1">
+                    <span class="mr-1" style="color:var(--sim-muted)">温度</span>
+                    ${['15m', '1h', '24h'].map(r => `
+                      <button data-range-disk="${d.id}" data-range-val="${r}" class="range-btn px-1.5 py-0.5 rounded text-[10px] font-medium cursor-pointer"
+                        style="${range === r ? 'background:var(--sim-accent);color:var(--sim-accent-fg)' : 'color:var(--sim-muted)'}">${r}</button>
+                    `).join('')}
+                  </div>
+                  <span id="scrubReadout-${d.id}" class="font-mono tabular text-[11px]" style="color:var(--sim-muted)">${minT}°–${maxT}°</span>
+                </div>
+                ${makeInteractiveTempChart(d)}
+              </div>
+
+              <!-- Deduplicated SMART 4-Grid -->
+              <div class="grid grid-cols-4 gap-1.5 text-center text-xs tabular">
+                <div class="sim-sub rounded-lg py-1.5 px-1" title="约 ${(d.powerOnHours / 24).toFixed(1)} 天">
+                  <div class="text-[10px]" style="color:var(--sim-muted)">通电时长</div>
+                  <div class="font-semibold mt-0.5" style="color:var(--sim-fg)">${d.powerOnHours}h</div>
+                </div>
+                <div class="sim-sub rounded-lg py-1.5 px-1">
+                  <div class="text-[10px]" style="color:var(--sim-muted)">剩余寿命</div>
+                  <div class="font-semibold mt-0.5" style="color:var(--sim-fg)">${d.health}%</div>
+                </div>
+                <div class="sim-sub rounded-lg py-1.5 px-1">
+                  <div class="text-[10px]" style="color:var(--sim-muted)">累计写入</div>
+                  <div class="font-semibold mt-0.5" style="color:var(--sim-fg)">${d.tbw} TB</div>
+                </div>
+                <div class="sim-sub rounded-lg py-1.5 px-1" title="通电 ${d.cycles} 次 · 0E 错误 ${d.mediaErrors}">
+                  <div class="text-[10px]" style="color:var(--sim-muted)">备用块</div>
+                  <div class="font-semibold mt-0.5" style="color:${d.mediaErrors > 0 ? 'var(--sim-err)' : 'var(--sim-fg)'}">${d.spare}%</div>
+                </div>
+              </div>
+            ` : `
+              <div class="text-[11px] flex items-center gap-1.5 pt-0.5" style="color:var(--sim-muted)">
+                <span>ⓘ</span>
+                <span>当前 USB 桥接暂不支持原生 SMART · 仅展示空间与实时读写</span>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      bindPopoverEvents();
+    }
+
+    function bindPopoverEvents() {
+      document.querySelectorAll('[data-expand]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('.eject-btn') || e.target.closest('.eject-confirm-bar')) return;
+          state.expandedId = el.dataset.expand;
+          try { localStorage.setItem('disktracker_last_expanded', state.expandedId); } catch {}
+          renderPopover();
+        });
+      });
+
+      document.querySelectorAll('.eject-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.eject;
+          state.confirmEjectId = state.confirmEjectId === id ? null : id;
+          clearTimeout(window._ejectConfirmTimer);
+          if (state.confirmEjectId) {
+            window._ejectConfirmTimer = setTimeout(() => {
+              state.confirmEjectId = null;
+              renderPopover();
+            }, 5000);
+          }
+          renderPopover();
+        });
+      });
+
+      document.querySelectorAll('[data-cancel-eject]').forEach(b => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          clearTimeout(window._ejectConfirmTimer);
+          state.confirmEjectId = null;
+          renderPopover();
+        });
+      });
+
+      document.querySelectorAll('[data-confirm-eject]').forEach(b => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          clearTimeout(window._ejectConfirmTimer);
+          const d = disks.find(x => x.id === b.dataset.confirmEject);
+          state.confirmEjectId = null;
+          if (d.id === 'external') {
+            d.ejectError = 'Terminal';
+            state.expandedId = d.id;
+            renderPopover();
+            showToast('检测到进程占用，已通过 DiskArbitration 反查进程名');
+          } else {
+            showToast(`已安全推出 ${d.name}`);
+            renderPopover();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-clear-eject]').forEach(b => {
+        b.addEventListener('click', () => {
+          const d = disks.find(x => x.id === b.dataset.clearEject);
+          d.ejectError = null;
+          renderPopover();
+        });
+      });
+
+      document.querySelectorAll('[data-finder]').forEach(b => {
+        b.addEventListener('click', () => showToast(`已在 Finder 中打开「${b.dataset.finder}」`));
+      });
+
+      document.querySelectorAll('[data-copy-smart]').forEach(b => {
+        b.addEventListener('click', () => showToast('已复制脱敏 SMART 诊断报告到剪贴板'));
+      });
+
+      document.querySelectorAll('.range-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.rangeByDisk[b.dataset.rangeDisk] = b.dataset.rangeVal;
+          renderPopover();
+        });
+      });
+
+      document.querySelectorAll('.temp-chart-wrap').forEach(wrap => {
+        const diskId = wrap.dataset.disk;
+        const range = wrap.dataset.range;
+        const d = disks.find(x => x.id === diskId);
+        const svg = wrap.querySelector('svg');
+        const line = svg.querySelector('.scrub-line');
+        const dot = svg.querySelector('.scrub-dot');
+        const readout = document.getElementById(`scrubReadout-${diskId}`);
+        const defaultTxt = readout.textContent;
+        const data = d.history[range].map((pt, i, arr) => (i === arr.length - 1 && pt.v !== null) ? { t: pt.t, v: d.temp } : pt);
+        const vals = data.filter(p => p.v !== null).map(p => p.v);
+        const minV = Math.min(...vals) - 3;
+        const rawMax = Math.max(...vals);
+        const showWarnLine = rawMax >= d.alertTemp - 10;
+        const maxV = Math.max(rawMax + 3, showWarnLine ? d.alertTemp + 3 : rawMax + 3);
+        const w = 304, h = 58, padX = 4, padY = 6;
+
+        svg.addEventListener('mousemove', (e) => {
+          const rect = svg.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          const idx = Math.round(ratio * (data.length - 1));
+          const pt = data[idx];
+          const x = padX + (idx / (data.length - 1)) * (w - padX * 2);
+          line.setAttribute('x1', x); line.setAttribute('x2', x);
+          line.classList.remove('hidden');
+          if (pt.v === null) {
+            dot.classList.add('hidden');
+            readout.textContent = `${pt.t} · 系统休眠未采样`;
+          } else {
+            const y = h - padY - ((pt.v - minV) / (maxV - minV)) * (h - padY * 2);
+            dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+            dot.classList.remove('hidden');
+            readout.textContent = `${pt.t} · ${pt.v}°C`;
+          }
+        });
+
+        svg.addEventListener('mouseleave', () => {
+          line.classList.add('hidden');
+          dot.classList.add('hidden');
+          readout.textContent = defaultTxt;
+        });
+      });
+    }
+
+    function renderSettings() {
+      document.querySelectorAll('.set-tab').forEach(t => {
+        const active = t.dataset.tab === state.activeTab;
+        t.className = active
+          ? 'set-tab py-1.5 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition cursor-pointer'
+          : 'set-tab py-1.5 rounded-lg font-medium text-[var(--muted-foreground)] hover:bg-[var(--card)] transition cursor-pointer';
+      });
+      document.querySelectorAll('.set-pane').forEach(p => {
+        p.classList.toggle('hidden', p.id !== `tab-${state.activeTab}`);
+      });
+
+      const monitoredCount = disks.filter(d => d.monitorInMenuBar).length;
+      const monitoredSmartCount = disks.filter(d => d.monitorInMenuBar && d.smartSupported).length;
+      const canDualSpace = monitoredCount >= 2;
+      const canDualTemp = monitoredSmartCount >= 2;
+      const canDualPreset = monitoredCount >= 2;
+
+      if (!canDualSpace && state.pieStyle === 'dualbar') state.pieStyle = 'filled';
+      if (!canDualTemp && state.tempMode === 'dual') state.tempMode = 'hottest';
+      if (!canDualPreset && state.preset === 'dual') state.preset = 'power';
+
+      document.querySelectorAll('.preset-card').forEach(c => {
+        const isDual = c.dataset.preset === 'dual';
+        const disabled = isDual && !canDualPreset;
+        c.disabled = disabled;
+        const active = c.dataset.preset === state.preset && !disabled;
+        c.className = disabled
+          ? 'preset-card p-2.5 rounded-xl border border-[var(--card-border)] bg-[var(--background)] opacity-45 cursor-not-allowed text-left transition'
+          : (active
+            ? 'preset-card p-2.5 rounded-xl border-2 border-[var(--primary)] bg-[var(--background)] text-left transition cursor-pointer'
+            : 'preset-card p-2.5 rounded-xl border border-[var(--card-border)] bg-[var(--background)] hover:border-[var(--primary)] text-left transition cursor-pointer');
+      });
+
+      document.getElementById('dualPresetDesc').textContent = canDualPreset ? '双盘胶囊 + 双盘温度 + R/W' : '需先在「磁盘」勾选 ≥2 块硬盘';
+      const optPieDual = document.getElementById('optPieDual');
+      optPieDual.disabled = !canDualSpace;
+      optPieDual.textContent = canDualSpace ? '双盘堆叠胶囊 (20pt)' : '双盘堆叠胶囊（需 ≥2 盘）';
+      const optTempDual = document.getElementById('optTempDual');
+      optTempDual.disabled = !canDualTemp;
+      optTempDual.textContent = canDualTemp ? '双盘堆叠 (INT / 990)' : '双盘堆叠（需 ≥2 块含温度盘）';
+
+      document.getElementById('chkPie').checked = state.showPie;
+      document.getElementById('selPieStyle').value = state.pieStyle;
+      document.getElementById('selPieText').value = state.pieText;
+      document.getElementById('chkTemp').checked = state.showTemp;
+      document.getElementById('selTempMode').value = state.tempMode;
+      document.getElementById('chkIO').checked = state.showIO;
+
+      document.getElementById('settingsDiskList').innerHTML = disks.map(d => `
+        <div class="p-2.5 rounded-xl border ${d.monitorInMenuBar ? 'border-[var(--primary)]' : 'border-[var(--card-border)]'} bg-[var(--background)] flex items-center justify-between gap-2 transition">
+          <label class="flex items-start gap-2.5 min-w-0 cursor-pointer flex-1">
+            <input data-mon-disk="${d.id}" type="checkbox" ${d.monitorInMenuBar ? 'checked' : ''} class="mon-chk accent-[var(--primary)] w-4 h-4 mt-0.5 shrink-0" />
+            <div class="min-w-0">
+              <div class="font-medium truncate flex items-center gap-1.5">
+                <span>${d.name}</span>
+                ${d.monitorInMenuBar ? '<span class="px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-[10px]">菜单栏已启用</span>' : '<span class="text-[var(--muted-foreground)] font-normal text-[10px]">仅面板可见</span>'}
+              </div>
+              <div class="text-[11px] font-mono text-[var(--muted-foreground)] truncate">${d.smartChannel} · SN: ${d.serial}</div>
+            </div>
+          </label>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <input data-tag-disk="${d.id}" value="${d.shortTag}" maxlength="3" class="tag-input w-11 px-1 py-0.5 text-center font-mono uppercase rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" title="菜单栏短标(≤3字符)"/>
+            ${d.smartSupported ? `<button data-copy-s="${d.id}" class="copy-s-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80 cursor-pointer">报告</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.mon-chk').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const d = disks.find(x => x.id === chk.dataset.monDisk);
+          d.monitorInMenuBar = chk.checked;
+          const cnt = disks.filter(x => x.monitorInMenuBar).length;
+          showToast(chk.checked ? `已将「${d.name}」加入菜单栏监控` : (cnt === 0 ? '未勾选任何硬盘，菜单栏已回退默认主图标' : `已将「${d.name}」移出菜单栏`));
+          renderSettings();
+          computeTrayWidthAndRender();
+        });
+      });
+
+      document.querySelectorAll('.tag-input').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const d = disks.find(x => x.id === inp.dataset.tagDisk);
+          d.shortTag = inp.value.toUpperCase() || 'DSK';
+          computeTrayWidthAndRender();
+          renderPopover();
+        });
+      });
+      document.querySelectorAll('.copy-s-btn').forEach(b => {
+        b.addEventListener('click', () => showToast('已复制该盘脱敏 SMART 报告'));
+      });
+    }
+
+    function applyPreset(name) {
+      state.preset = name;
+      if (name === 'minimal') {
+        state.showPie = true; state.pieStyle = 'filled'; state.pieText = 'none'; state.showTemp = false; state.showIO = false;
+      } else if (name === 'balanced') {
+        state.showPie = true; state.pieStyle = 'filled'; state.pieText = 'none'; state.showTemp = true; state.tempMode = 'hottest'; state.showIO = false;
+      } else if (name === 'power') {
+        state.showPie = true; state.pieStyle = 'filled'; state.pieText = 'none'; state.showTemp = true; state.tempMode = 'hottest'; state.showIO = true;
+      } else if (name === 'dual') {
+        const mon = disks.filter(d => d.monitorInMenuBar);
+        const monSmart = mon.filter(d => d.smartSupported);
+        if (mon.length < 2) {
+          showToast('请先在「磁盘」Tab 中勾选至少 2 块硬盘');
+          return;
+        }
+        state.showPie = true; state.pieStyle = 'dualbar'; state.pieText = 'none';
+        state.showTemp = true; state.tempMode = monSmart.length >= 2 ? 'dual' : 'hottest';
+        state.showIO = true;
+      }
+      renderSettings();
+      computeTrayWidthAndRender();
+    }
+
+    document.getElementById('statusItemBtn').addEventListener('click', () => { state.popoverOpen = !state.popoverOpen; computeTrayWidthAndRender(); renderPopover(); });
+    document.getElementById('toggleWallBtn').addEventListener('click', (e) => {
+      state.desktopDark = !state.desktopDark;
+      e.target.textContent = state.desktopDark ? '模拟桌面: 暗色' : '模拟桌面: 浅色';
+      computeTrayWidthAndRender();
+      renderPopover();
+    });
+    document.getElementById('sim0EBtn').addEventListener('click', (e) => {
+      state.sim0E = !state.sim0E;
+      disks[1].mediaErrors = state.sim0E ? 3 : 0;
+      if (state.sim0E) state.expandedId = 'external';
+      e.target.style.borderColor = state.sim0E ? 'var(--error)' : '';
+      e.target.style.color = state.sim0E ? 'var(--error)' : '';
+      computeTrayWidthAndRender();
+      renderPopover();
+    });
+    document.getElementById('simHotBtn').addEventListener('click', (e) => {
+      state.simHot = !state.simHot;
+      disks[1].temp = state.simHot ? 71 : 47;
+      if (state.simHot) state.expandedId = 'external';
+      e.target.style.borderColor = state.simHot ? 'var(--warning)' : '';
+      e.target.style.color = state.simHot ? 'var(--warning)' : '';
+      computeTrayWidthAndRender();
+      renderPopover();
+    });
+    document.getElementById('refreshBtn').addEventListener('click', () => showToast('已刷新全部物理磁盘 IOKit 状态'));
+    document.getElementById('jumpSettingsBtn').addEventListener('click', () => { state.activeTab = 'menubar'; renderSettings(); showToast('已聚焦右侧偏好设置'); });
+    document.getElementById('copyAllReportBtn').addEventListener('click', () => showToast('已复制全部在线磁盘 SMART 诊断报告（序列号已脱敏）'));
+    document.getElementById('quitBtn').addEventListener('click', () => showToast('实机中将退出 DiskTracker'));
+
+    document.querySelectorAll('.set-tab').forEach(t => t.addEventListener('click', () => { state.activeTab = t.dataset.tab; renderSettings(); }));
+    document.querySelectorAll('.preset-card').forEach(c => c.addEventListener('click', () => applyPreset(c.dataset.preset)));
+
+    const bindCustom = (id, key, isCheck = false) => {
+      document.getElementById(id).addEventListener('change', (e) => {
+        state[key] = isCheck ? e.target.checked : e.target.value;
+        state.preset = 'custom';
+        renderSettings();
+        computeTrayWidthAndRender();
+      });
+    };
+    bindCustom('chkPie', 'showPie', true);
+    bindCustom('selPieStyle', 'pieStyle');
+    bindCustom('selPieText', 'pieText');
+    bindCustom('chkTemp', 'showTemp', true);
+    bindCustom('selTempMode', 'tempMode');
+    bindCustom('chkIO', 'showIO', true);
+
+    function updateFooterFreq() {
+      const smartTxt = state.freqSmart === 'manual' ? '按需' : state.freqSmart;
+      document.getElementById('footerStatus').textContent = `IO ${state.freqIO} · 温度 ${state.freqTemp} · SMART ${smartTxt}`;
+    }
+
+    [['selFreqIO', 'freqIO', '读写速度'], ['selFreqTemp', 'freqTemp', '磁盘温度'], ['selFreqSpace', 'freqSpace', '磁盘空间'], ['selFreqSmart', 'freqSmart', 'SMART 寿命指标']].forEach(([id, key, label]) => {
+      document.getElementById(id).addEventListener('change', (e) => {
+        state[key] = e.target.value;
+        updateFooterFreq();
+        showToast(`${label}刷新频率已更新为 ${e.target.options[e.target.selectedIndex].text}`);
+      });
+    });
+    updateFooterFreq();
+
+    setInterval(() => {
+      disks[0].readMB = Math.random() > 0.35 ? Math.max(8, Math.round(disks[0].readMB * 0.55 + Math.random() * 240 * 0.45)) : 0.02;
+      disks[0].writeMB = Math.random() > 0.7 ? Math.round(Math.random() * 65) : 0.03;
+      disks[1].readMB = Math.max(18, Math.round(disks[1].readMB * 0.55 + Math.random() * 820 * 0.45));
+      disks[1].writeMB = Math.random() > 0.4 ? Math.round(disks[1].writeMB * 0.55 + Math.random() * 340 * 0.45) : 0.04;
+      computeTrayWidthAndRender();
+      if (state.popoverOpen) renderPopover();
+    }, 2000);
+
+    renderSettings();
+    computeTrayWidthAndRender();
+    renderPopover();
+  </script>
+</body>
+</html>

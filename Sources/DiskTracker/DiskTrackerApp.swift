@@ -31,7 +31,7 @@ final class DiskTrackerApplication: NSObject, NSApplicationDelegate, NSWindowDel
         engine = DiskMonitorEngine()
         statusBarController = StatusBarController(
             engine: engine,
-            onOpenSettings: { [weak self] in self?.openSettingsWindow() },
+            onOpenSettings: { [weak self] tab in self?.openSettingsWindow(initialTab: tab) },
             onQuit: { NSApp.terminate(nil) }
         )
         engine.start()
@@ -41,14 +41,15 @@ final class DiskTrackerApplication: NSObject, NSApplicationDelegate, NSWindowDel
         engine?.stop()
     }
 
-    private func openSettingsWindow() {
+    private func openSettingsWindow(initialTab: SettingsTab = .menuBar) {
         if let existing = settingsWindow {
+            existing.contentViewController = NSHostingController(rootView: SettingsWindowView(engine: engine, initialTab: initialTab))
             existing.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
             return
         }
 
-        let root = SettingsWindowView(engine: engine)
+        let root = SettingsWindowView(engine: engine, initialTab: initialTab)
         let hosting = NSHostingController(rootView: root)
         let window = NSWindow(contentViewController: hosting)
         window.title = "DiskTracker 偏好设置"

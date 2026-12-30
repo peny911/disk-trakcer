@@ -75,7 +75,9 @@
 - **防打扰告警体系**
   - 温度告警内置 `5°C` 迟滞回差 + `30s` 持续门槛 + `30min` 冷却，并区分内置 SSD 与外置雷电 NVMe 阈值。
   - 一旦检测到 `0E` 介质错误或 `Critical Warning`，立即置顶红色警示条、推送系统通知并在菜单栏浮现警告三角。
-- **实用效率细节**
+- **实用效率与运维细节**
+  - **开机自动启动**：支持在「偏好设置 → 通用」顶部或托盘图标右键菜单一键开启（优先调用原生 `SMAppService`，自签名环境下自动回退标准用户级 `LaunchAgent`）。
+  - **GitHub Releases 自动检查更新**：每日自动检测（支持手动检查与忽略指定版本）；发现新版本后在下拉面板顶部与系统通知中提醒，并支持**一键下载 `.dmg`、自动校验 SHA-256 并打开挂载**。
   - 自动过滤 `.dmg` 镜像、SMB/NFS 网络卷与 APFS 系统辅助卷。
   - 一键复制脱敏 SMART 诊断报告（自动隐藏真实序列号），方便验盘、维权或技术排查。
 
@@ -126,7 +128,17 @@ swift test
 
 ---
 
+## 设计文档与交互原型
+
+本项目完整的设计架构方案、团队评审决策记录以及可直接在浏览器打开体验的高保真 UI 原型已归档在 [`docs/design/`](docs/design/) 目录：
+
+- [最终软件与 UI 设计规格书](docs/design/final_design_spec.md)
+- [高保真可交互桌面 + 设置原型（HTML）](docs/design/final_ui_prototype.html)
+- [托盘图标多预设交互预览（HTML）](docs/design/final_tray_icons_inline.html)
+
+---
+
 ## 隐私与开源协议
 
-- **100% 本地运行 · 零遥测**：所有硬件信息、读写采样与 24h 温度快照（`< 50 KB`，存于 `~/Library/Application Support/DiskTracker/`）仅保存在本机，应用不发起任何网络请求。
+- **100% 本地运行 · 零遥测**：所有硬件信息、读写采样与 24h 温度快照（`< 50 KB`，存于 `~/Library/Application Support/DiskTracker/`）仅保存在本机；仅在开启自动检查更新或手动点击「检查更新」时访问 GitHub Releases 公开接口，绝不上传任何本地数据。
 - 本项目基于 **[MIT License](LICENSE)** 开源，任何人均可免费下载、使用、修改与分发。

@@ -82,6 +82,9 @@ public struct PopoverRootView: View {
 
             Divider()
 
+            // Optional New Version Update Banner (shown only when a newer GitHub Release is detected)
+            updateBanner
+
             // Accordion disk list (strictly capped so Popover total height <= 540pt)
             if visibleDisks.isEmpty {
                 VStack(spacing: 8) {
@@ -198,6 +201,68 @@ public struct PopoverRootView: View {
             .background(Color.primary.opacity(0.03))
         }
         .frame(width: 352)
+    }
+
+    @ViewBuilder
+    private var updateBanner: some View {
+        switch engine.updateState {
+        case .updateAvailable(let release):
+            HStack(spacing: 8) {
+                Image(systemName: "arrow.down.circle.fill")
+                    .foregroundStyle(Color.accentColor)
+                    .font(.system(size: 13))
+                Text("发现新版本 \(release.tagName)")
+                    .font(.system(size: 11.5, weight: .semibold))
+                Spacer()
+                Button("更新") {
+                    engine.downloadUpdate(release)
+                }
+                .font(.system(size: 11, weight: .medium))
+                .buttonStyle(.borderedProminent)
+                .controlSize(.mini)
+
+                Button("忽略") {
+                    engine.ignoreUpdate(release)
+                }
+                .font(.system(size: 11))
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(Color.accentColor.opacity(0.10))
+            Divider()
+
+        case .downloading(let release, _):
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.mini)
+                Text("正在下载 \(release.tagName) 安装包并校验 SHA-256...")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                Spacer()
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(Color.accentColor.opacity(0.08))
+            Divider()
+
+        case .downloaded(let release, _):
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+                    .font(.system(size: 12))
+                Text("\(release.tagName) 安装包已打开，拖入应用程序即可更新")
+                    .font(.system(size: 11))
+                Spacer()
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(Color.green.opacity(0.10))
+            Divider()
+
+        default:
+            EmptyView()
+        }
     }
 
     private func triggerEjectConfirmation(for diskID: String) {

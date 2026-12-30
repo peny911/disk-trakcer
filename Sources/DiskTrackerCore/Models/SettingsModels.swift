@@ -160,6 +160,9 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var useBinaryUnits: Bool
     public var alignSpaceWithFinder: Bool
     public var launchAtLogin: Bool
+    public var autoCheckUpdates: Bool
+    public var ignoredUpdateVersion: String?
+    public var customGitHubRepo: String
 
     // Alert thresholds
     public var internalWarnTempC: Int
@@ -189,6 +192,9 @@ public struct AppSettings: Codable, Equatable, Sendable {
         self.useBinaryUnits = false
         self.alignSpaceWithFinder = true
         self.launchAtLogin = false
+        self.autoCheckUpdates = true
+        self.ignoredUpdateVersion = nil
+        self.customGitHubRepo = ""
 
         self.internalWarnTempC = 55
         self.internalAlertTempC = 65

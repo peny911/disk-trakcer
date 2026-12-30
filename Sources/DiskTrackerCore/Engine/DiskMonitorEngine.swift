@@ -23,6 +23,8 @@ public final class DiskMonitorEngine {
     public private(set) var isPopoverOpen: Bool = false
     public private(set) var isStatusItemVisible: Bool = true
     public private(set) var historyRevision: Int = 0
+    public private(set) var launchAtLoginStatus: LaunchAtLoginStatus = .disabled
+    public private(set) var updateState: UpdateCheckState = .idle
 
     /// Callback fired whenever menu bar visual state should redraw.
     public var onMenuBarStateChanged: (() -> Void)?
@@ -32,6 +34,8 @@ public final class DiskMonitorEngine {
     private nonisolated let ioCollector = IOStatsCollector()
     private nonisolated let smartCollector = SmartCollector()
     private let ejector = DiskEjector()
+    private let launchManager = LaunchAtLoginManager()
+    private let updateChecker = UpdateChecker()
     public let historyStore: TempHistoryStore
     private let alertEngine: AlertEngine
 
@@ -47,6 +51,7 @@ public final class DiskMonitorEngine {
     private var spaceTimer: DispatchSourceTimer?
     private var smartTimer: DispatchSourceTimer?
     private var persistTimer: DispatchSourceTimer?
+    private var updateTimer: DispatchSourceTimer?
 
     private var wakeTask: DispatchWorkItem?
     private var mountDebounceTask: DispatchWorkItem?
@@ -63,6 +68,9 @@ public final class DiskMonitorEngine {
         self.historyStore = historyStore
         self.alertEngine = AlertEngine(deliverSystemNotifications: true)
         self.settings = settingsStore.load()
+        self.updateChecker.onStateChanged = { [weak self] newState in
+            self?.updateState = newState
+        }
     }
 
     private var isDisplayInactive: Bool {
@@ -127,6 +135,13 @@ public final class DiskMonitorEngine {
         registerSystemNotifications()
         refreshAllNow(forceSmart: true)
         rebuildTimers()
+        if settings.autoCheckUpdates {
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                await self.updateChecker.checkForUpdates(settings: self.settings, manual: false)
+            }
+        }
     }
 
     public func stop() {
@@ -251,6 +266,35 @@ public final class DiskMonitorEngine {
         let report = SmartReportFormatter.formatReport(for: list, settings: settings, maskSerialNumbers: maskSerials)
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(report, forType: .string)
+    }
+
+    // MARK: - Launch at Login & Updates
+
+    public func openSystemLoginItemsSettings() {
+        launchManager.openSystemLoginItemsSettings()
+    }
+
+    public func checkForUpdatesNow() {
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            await self.updateChecker.checkForUpdates(settings: self.settings, manual: true)
+        }
+    }
+
+    public func downloadUpdate(_ release: ReleaseInfo) {
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            await self.updateChecker.downloadAndOpenInstaller(for: release)
+        }
+    }
+
+    public func openReleasePage(_ release: ReleaseInfo) {
+        updateChecker.openReleasePage(for: release)
+    }
+
+    public func ignoreUpdate(_ release: ReleaseInfo) {
+        settings.ignoredUpdateVersion = release.versionString
+        updateChecker.dismissAvailableUpdate()
     }
 
     /// Used by preview/screenshot tooling to seed snapshot disks synchronously without polling.
@@ -496,7 +540,8 @@ public final class DiskMonitorEngine {
         if oldValue.refreshIntervals != newValue.refreshIntervals ||
            oldValue.showReadWrite != newValue.showReadWrite ||
            oldValue.showTemperature != newValue.showTemperature ||
-           oldValue.alertTempEnabled != newValue.alertTempEnabled {
+           oldValue.alertTempEnabled != newValue.alertTempEnabled ||
+           oldValue.autoCheckUpdates != newValue.autoCheckUpdates {
             rebuildTimers()
         }
         if oldValue.showVirtualDisks != newValue.showVirtualDisks {
@@ -537,6 +582,15 @@ public final class DiskMonitorEngine {
         persistTimer = makeTimer(interval: 600, leeway: .seconds(30)) { [weak self] in
             self?.historyStore.saveToDisk(synchronous: false)
         }
+
+        if settings.autoCheckUpdates {
+            updateTimer = makeTimer(interval: 24 * 60 * 60, leeway: .seconds(600)) { [weak self] in
+                guard let self else { return }
+                Task { @MainActor in
+                    await self.updateChecker.checkForUpdates(settings: self.settings, manual: false)
+                }
+            }
+        }
     }
 
     private func rebuildIOTimer() {
@@ -556,6 +610,7 @@ public final class DiskMonitorEngine {
         spaceTimer?.cancel(); spaceTimer = nil
         smartTimer?.cancel(); smartTimer = nil
         persistTimer?.cancel(); persistTimer = nil
+        updateTimer?.cancel(); updateTimer = nil
     }
 
     private func makeTimer(interval: TimeInterval, leeway: DispatchTimeInterval, handler: @escaping @MainActor () -> Void) -> DispatchSourceTimer {
@@ -657,23 +712,18 @@ public final class DiskMonitorEngine {
     }
 
     private func syncLaunchAtLoginFromSystem() {
-        guard Bundle.main.bundleURL.pathExtension == "app" else { return }
-        let systemEnabled = (SMAppService.mainApp.status == .enabled)
-        if settings.launchAtLogin != systemEnabled {
-            settings.launchAtLogin = systemEnabled
+        let status = launchManager.currentStatus()
+        launchAtLoginStatus = status
+        if settings.launchAtLogin != status.isEnabled {
+            settings.launchAtLogin = status.isEnabled
         }
     }
 
     private func updateLaunchAtLogin(enabled: Bool) {
-        guard Bundle.main.bundleURL.pathExtension == "app" else { return }
-        do {
-            if enabled {
-                try SMAppService.mainApp.register()
-            } else {
-                try SMAppService.mainApp.unregister()
-            }
-        } catch {
-            // Silently ignore if running unsigned outside Applications
+        let status = launchManager.setEnabled(enabled)
+        launchAtLoginStatus = status
+        if enabled && !status.isEnabled {
+            settings.launchAtLogin = false
         }
     }
 }
