@@ -1,0 +1,19 @@
+# SwiftPM / Xcode
+.build/
+.swiftpm/
+*.xcodeproj
+*.xcworkspace
+DerivedData/
+Package.resolved
+
+# Build outputs & installers
+dist/
+*.dmg
+*.app/
+*.dSYM/
+
+# macOS clutter
+.DS_Store
+._*
+*.swp
+*~
