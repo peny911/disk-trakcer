@@ -87,7 +87,7 @@
 
 ### 方式一：下载 DMG 安装包（推荐）
 
-1. 前往本仓库的 **Releases** 页面下载最新版 `DiskTracker-<version>-arm64.dmg`。
+1. 前往本仓库的 **[Releases 页面](https://github.com/peny911/disk-trakcer/releases/latest)** 下载最新版 `DiskTracker-<version>-arm64.dmg`。
 2. 双击打开 `.dmg`，将 `DiskTracker.app` 拖入 `Applications` 文件夹即可运行。
 
 > **首次打开提示**：若下载的是免费开源自签名版本，macOS 可能会提示“无法验证开发者”。可在「系统设置 → 隐私与安全性」中点击 **仍要打开**，或在终端执行：
@@ -107,8 +107,8 @@
 
 ```bash
 # 1. 克隆仓库
-git clone <your-repo-url>
-cd disk-tarcker
+git clone https://github.com/peny911/disk-trakcer.git
+cd disk-trakcer
 
 # 2. 运行全部单元测试（含本机 IOKit SMART 采集验证）
 swift test

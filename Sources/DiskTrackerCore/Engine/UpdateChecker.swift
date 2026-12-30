@@ -10,8 +10,8 @@ public enum AppReleaseConfig {
         (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0.0"
     }()
 
-    /// Format: `"owner/repo"`. Leave empty if not yet linked to a GitHub remote.
-    public static let githubRepository: String = ""
+    /// Format: `"owner/repo"`. Points to the official GitHub repository for release update checks.
+    public static let githubRepository: String = "peny911/disk-trakcer"
 }
 
 public struct SemVer: Comparable, Equatable, Sendable {
